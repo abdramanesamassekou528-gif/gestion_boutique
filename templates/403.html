@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Accès refusé · Gestion boutique{% endblock %}
+{% block content %}
+<div class="status-page">
+    <p class="status-page__code">403</p>
+    <h1 class="h4">Accès refusé</h1>
+    <p class="text-secondary">{{ exception|default:"Vous n'avez pas le droit d'accéder à cette page." }}</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Retour à l'accueil</a>
+</div>
+{% endblock %}

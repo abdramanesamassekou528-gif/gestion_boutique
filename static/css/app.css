@@ -1,0 +1,230 @@
+/* Gestion boutique : mobile d'abord (360 px), actions faciles à toucher. */
+:root {
+    --brand: #0b6b4d;
+    --brand-dark: #095a41;
+    --brand-darker: #08503a;
+    --surface: #f4f6f5;
+    --ink: #1f2933;
+    --bs-primary: var(--brand);
+    --bs-primary-rgb: 11, 107, 77;
+    --bs-link-color: var(--brand);
+    --bs-link-hover-color: var(--brand-dark);
+    --bs-body-color: var(--ink);
+}
+
+body {
+    background: var(--surface);
+    min-height: 100vh;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-darker);
+    --bs-btn-active-border-color: var(--brand-darker);
+    --bs-btn-disabled-bg: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-focus-shadow-rgb: 11, 107, 77;
+}
+
+.btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-sm {
+    min-height: 36px;
+}
+
+.form-control-lg {
+    min-height: 52px;
+}
+
+:focus-visible {
+    outline: 3px solid #f2b705;
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    z-index: 2000;
+    background: #fff;
+    color: var(--ink);
+    padding: .75rem 1rem;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+.app-header {
+    background: var(--brand);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.app-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 60px;
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+}
+
+.app-brand {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 1.05rem;
+}
+
+.app-brand:hover {
+    color: #fff;
+}
+
+.app-user {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.app-user__info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    text-align: right;
+}
+
+.app-user__shop {
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.app-user__role {
+    font-size: .75rem;
+    opacity: .85;
+}
+
+@media (max-width: 420px) {
+    .app-user__role {
+        display: none;
+    }
+}
+
+.app-main {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+    max-width: 960px;
+}
+
+.app-main:focus {
+    outline: none;
+}
+
+.offline-notice {
+    background: #b42318;
+    color: #fff;
+    padding: .75rem 1rem;
+    text-align: center;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+}
+
+.offline-notice[hidden] {
+    display: none;
+}
+
+.login-card {
+    max-width: 420px;
+    margin: 2rem auto 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, .08);
+}
+
+.tile-grid {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 576px) {
+    .tile-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .tile-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-height: 96px;
+    padding: 1rem 1.1rem;
+    background: #fff;
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid #e3e8e6;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+a.tile:hover {
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .1);
+    transform: translateY(-1px);
+    color: var(--ink);
+}
+
+.tile__title {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.tile__text {
+    color: #52606d;
+    font-size: .9rem;
+}
+
+.tile--disabled {
+    background: #eef1f0;
+    color: #6b7785;
+}
+
+.tile--disabled .tile__text {
+    color: #6b7785;
+}
+
+.tile__badge {
+    align-self: flex-start;
+    margin-top: auto;
+    font-weight: 500;
+}
+
+.status-page {
+    text-align: center;
+    padding: 3rem 1rem;
+}
+
+.status-page__code {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: var(--brand);
+    margin-bottom: 0;
+}

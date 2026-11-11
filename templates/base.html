@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}Gestion boutique{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    {% include "partials/_offline_notice.html" %}
+
+    <header class="app-header">
+        <div class="container app-header__inner">
+            <a class="app-brand" href="{% url 'home' %}">Gestion boutique</a>
+            {% if user.is_authenticated %}
+            <div class="app-user">
+                {% if membership %}
+                <span class="app-user__info">
+                    <span class="app-user__shop">{{ shop.name }}</span>
+                    <span class="app-user__role">{{ user.get_full_name|default:user.username }} · {{
+                        membership.get_role_display }}</span>
+                </span>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">Quitter</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main id="contenu" class="container app-main" tabindex="-1">
+        {% include "partials/_alert.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/base.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

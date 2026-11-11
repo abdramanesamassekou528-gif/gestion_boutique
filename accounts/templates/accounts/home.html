@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Accueil · Gestion boutique{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <h1 class="h3 mb-1">Bonjour {{ user.first_name|default:user.username }}</h1>
+    <p class="text-secondary mb-0">{{ shop.name }} · {{ membership.get_role_display }}</p>
+</section>
+
+<section aria-labelledby="titre-modules">
+    <h2 id="titre-modules" class="h6 text-uppercase text-secondary mb-3">Ce que vous pouvez faire</h2>
+    <div class="tile-grid">
+        {% for tile in tiles %}
+        {% if tile.url %}
+        <a class="tile" href="{{ tile.url }}">
+            <span class="tile__title">{{ tile.label }}</span>
+            <span class="tile__text">{{ tile.description }}</span>
+        </a>
+        {% else %}
+        <div class="tile tile--disabled" aria-disabled="true">
+            <span class="tile__title">{{ tile.label }}</span>
+            <span class="tile__text">{{ tile.description }}</span>
+            <span class="badge text-bg-light tile__badge">Bientôt disponible</span>
+        </div>
+        {% endif %}
+        {% empty %}
+        <p class="text-secondary">Aucun module n'est disponible pour votre rôle.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

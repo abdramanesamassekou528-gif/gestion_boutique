@@ -14,9 +14,15 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+"""Routes racine. Les routes métier sont ajoutées par accounts et operations."""
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+
+from . import health
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("health/live", health.live, name="health-live"),
+    path("health/ready", health.ready, name="health-ready"),
+    path("admin/", admin.site.urls),
+    path("", include("accounts.urls")),
 ]

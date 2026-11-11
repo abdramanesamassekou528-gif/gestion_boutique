@@ -1,0 +1,7 @@
+exigence,issue,modele,pr,test,recette,version
+F00-01 droits contrôlés côté serveur par rôle,#à-renseigner,accounts.Membership + permissions.py,#à-renseigner,tests/permissions/test_matrice_droits.py,R-F00-04,
+F00-02 isolation entre boutiques (404 hors périmètre),#à-renseigner,accounts.Shop + ShopOwned,#à-renseigner,tests/permissions/test_isolation_boutique.py,R-F00-05,
+F00-03 révocation immédiate d'un accès,#à-renseigner,accounts.Membership,#à-renseigner,tests/permissions/test_urls_apres_revocation.py,R-F00-05,
+F00-04 limitation des tentatives de connexion,#à-renseigner,accounts.LoginAttempt,#à-renseigner,tests/test_login.py,R-F00-03,
+"F00-05 format d'erreur unique de l'API (code, message, request_id)",#à-renseigner,operations/api/errors.py,#à-renseigner,tests/test_api_me.py,R-F00-04,
+F00-06 un seul profil actif par utilisateur,#à-renseigner,accounts.Membership (contraintes),#à-renseigner,tests/test_membership_constraints.py,R-F00-01,

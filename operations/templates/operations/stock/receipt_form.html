@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nouvelle réception · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'stock-receipt-list' %}">← Réceptions</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Nouvelle réception</h1>
+        <p class="page-header__subtitle">Saisissez ce que le fournisseur a livré.</p>
+    </div>
+</div>
+
+{% if not has_suppliers %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Ajoutez d'abord un fournisseur</h2>
+    <p class="empty-state__text">Une réception est toujours liée à un fournisseur.</p>
+    <a class="btn btn-primary" href="{% url 'stock-supplier-list' %}">Ajouter un fournisseur</a>
+</div>
+{% elif not has_products %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucun produit actif</h2>
+    <p class="empty-state__text">Ajoutez des produits au catalogue avant de les recevoir.</p>
+    <a class="btn btn-primary" href="{% url 'catalog-product-list' %}">Aller au catalogue</a>
+</div>
+{% else %}
+<form id="receipt-form" novalidate data-api-url="{% url 'api-receipts' %}"
+    data-detail-url="{% url 'stock-receipt-detail' 0 %}" data-list-url="{% url 'stock-receipt-list' %}">
+    {% csrf_token %}
+    <div id="receipt-error" class="alert alert-danger" role="alert" hidden tabindex="-1"></div>
+
+    <section class="card-clean form-card mb-3">
+        <div class="mb-3">
+            <label for="supplier" class="form-label fw-semibold">Fournisseur</label>
+            <select id="supplier" class="form-select form-select-lg"></select>
+            <div class="form-text"><a href="{% url 'stock-supplier-list' %}">Ajouter un fournisseur</a></div>
+        </div>
+        <div class="mb-3">
+            <label for="supplier-reference" class="form-label fw-semibold">Bon de livraison <span
+                    class="text-secondary fw-normal">(facultatif)</span></label>
+            <input id="supplier-reference" class="form-control form-control-lg" maxlength="60" autocomplete="off">
+        </div>
+        <div>
+            <label for="note" class="form-label fw-semibold">Note <span
+                    class="text-secondary fw-normal">(facultatif)</span></label>
+            <input id="note" class="form-control form-control-lg" maxlength="255" autocomplete="off">
+        </div>
+    </section>
+
+    <h2 class="section-title">Produits reçus</h2>
+    <div id="lines" class="line-list"></div>
+    <button type="button" id="add-line" class="btn btn-outline-primary btn-lg w-100 mb-3">+ Ajouter un produit</button>
+
+    <div class="receipt-total">
+        <span>Total de la réception</span>
+        <strong id="grand-total">0 XOF</strong>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" id="submit-button" class="btn btn-primary btn-lg">Enregistrer la réception</button>
+        <button type="button" id="new-entry" class="btn btn-outline-secondary btn-lg" hidden>Nouvelle saisie</button>
+    </div>
+    <p class="text-secondary small mt-3">Si la connexion coupe pendant l'envoi, vous pouvez réessayer sans risque de
+        doublon : la réception n'est enregistrée qu'une seule fois.</p>
+</form>
+
+{{ data|json_script:"receipt-data" }}
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/receipt.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -48,11 +48,21 @@ class Shop(TimestampedModel):
     code = models.SlugField("code", max_length=40, unique=True)
     name = models.CharField("nom", max_length=120)
     active = models.BooleanField("active", default=True)
+    seller_discount_limit_percent = models.PositiveSmallIntegerField(
+        "remise maximale d'un vendeur (%)", default=10,
+        help_text="Au-delà, une remise doit être autorisée par le gérant.",
+    )
 
     class Meta:
         verbose_name = "boutique"
         verbose_name_plural = "boutiques"
         ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(seller_discount_limit_percent__lte=100),
+                name="boutique_limite_remise_valide",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -114,5 +124,3 @@ class LoginAttempt(models.Model):
         resultat = "ok" if self.success else "échec"
         return f"{self.username} {resultat} {self.created_at:%Y-%m-%d %H:%M}"
 
-
-# Create your models here.

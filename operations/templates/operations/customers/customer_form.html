@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Modifier {{ customer.name }}{% else %}Nouveau client{% endif %} · Gestion boutique{%
+endblock %}
+
+{% block content %}
+<a class="back-link"
+    href="{% if editing %}{% url 'customer-detail' customer.pk %}{% else %}{% url 'customer-list' %}{% endif %}">←
+    Retour</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">{% if editing %}Modifier le client{% else %}Nouveau client{% endif %}</h1>
+        {% if editing %}<p class="page-header__subtitle">{{ customer.reference }}</p>{% endif %}
+    </div>
+</div>
+
+{% if duplicates %}
+<section class="duplicate-box" role="alert" aria-labelledby="titre-doublons">
+    <h2 id="titre-doublons" class="duplicate-box__title">Un client semblable existe déjà</h2>
+    <p>Vérifiez qu'il ne s'agit pas de la même personne avant de créer une nouvelle fiche.</p>
+    <ul class="list-clean">
+        {% for candidate in duplicates %}
+        <li>
+            <span>
+                <strong>{{ candidate.name }}</strong> <span class="text-secondary">{{ candidate.reference }}</span><br>
+                <span class="small text-secondary">{{ candidate.phone|default:"pas de téléphone" }}{% if
+                    candidate.neighborhood %} · {{ candidate.neighborhood }}{% endif %}{% if candidate.note %} · {{
+                    candidate.note }}{% endif %}</span>
+            </span>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'customer-detail' candidate.id %}">Voir la fiche</a>
+        </li>
+        {% endfor %}
+    </ul>
+    <p class="small text-secondary mb-0">C'est une autre personne ? Ajoutez un repère (quartier, « épouse du tailleur
+        »…) pour les distinguer, puis confirmez ci-dessous.</p>
+</section>
+{% endif %}
+
+<div class="card-clean form-card">
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        {% if duplicates %}<input type="hidden" name="confirm_duplicates" value="1">{% endif %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+                {% if duplicates %}Ce n'est pas la même personne : {% if editing %}enregistrer{% else %}créer quand
+                même{% endif %}
+                {% elif editing %}Enregistrer{% else %}Créer le client{% endif %}
+            </button>
+            <a class="btn btn-outline-secondary btn-lg"
+                href="{% if editing %}{% url 'customer-detail' customer.pk %}{% else %}{% url 'customer-list' %}{% endif %}">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

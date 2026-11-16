@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Modifier {{ product.name }}{% else %}Nouveau produit{% endif %} · Gestion boutique{%
+endblock %}
+
+{% block content %}
+<a class="back-link"
+    href="{% if editing %}{% url 'catalog-product-detail' product.pk %}{% else %}{% url 'catalog-product-list' %}{% endif %}">←
+    Retour</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">{% if editing %}Modifier le produit{% else %}Nouveau produit{% endif %}</h1>
+        {% if editing %}<p class="page-header__subtitle">{{ product.reference }}</p>{% endif %}
+    </div>
+</div>
+
+{% if not units_exist %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Créez d'abord une unité</h2>
+    <p class="empty-state__text">Un produit a besoin d'une unité (pièce, kilogramme…).</p>
+    <a class="btn btn-primary" href="{% url 'catalog-unit-list' %}">Créer une unité</a>
+</div>
+{% else %}
+<div class="card-clean form-card">
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">{% if editing %}Enregistrer{% else %}Créer le produit{%
+                endif %}</button>
+            <a class="btn btn-outline-secondary btn-lg"
+                href="{% if editing %}{% url 'catalog-product-detail' product.pk %}{% else %}{% url 'catalog-product-list' %}{% endif %}">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

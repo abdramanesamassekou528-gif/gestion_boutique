@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Réceptions · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Réceptions</h1>
+        <p class="page-header__subtitle">Les livraisons de vos fournisseurs.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'stock-supplier-list' %}">Fournisseurs</a>
+        <a class="btn btn-primary" href="{% url 'stock-receipt-create' %}">Nouvelle réception</a>
+    </div>
+</div>
+
+{% if rows %}
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>N°</th>
+                <th>Date</th>
+                <th>Fournisseur</th>
+                <th>Bon de livraison</th>
+                <th class="text-end">Lignes</th>
+                <th class="text-end">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td data-label="N°"><a class="fw-semibold" href="{% url 'stock-receipt-detail' row.receipt.pk %}">{{
+                        row.receipt.number }}</a></td>
+                <td data-label="Date">{{ row.receipt.received_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Fournisseur">{{ row.receipt.supplier.name }}</td>
+                <td data-label="Bon de livraison">{{ row.receipt.supplier_reference|default:"—" }}</td>
+                <td data-label="Lignes" class="text-end">{{ row.count }}</td>
+                <td data-label="Total" class="text-end">{{ row.total|xof }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page=page querystring=querystring %}
+{% else %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucune réception pour le moment</h2>
+    <p class="empty-state__text">Enregistrez votre première livraison pour alimenter le stock.</p>
+    <a class="btn btn-primary" href="{% url 'stock-receipt-create' %}">Nouvelle réception</a>
+</div>
+{% endif %}
+{% endblock %}

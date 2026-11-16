@@ -36,6 +36,17 @@
         </div>
     </header>
 
+    {% if nav_items|length > 1 %}
+    <nav class="app-nav" aria-label="Navigation principale">
+        <div class="container app-nav__inner">
+            {% for item in nav_items %}
+            <a class="app-nav__link{% if item.active %} is-active{% endif %}" href="{{ item.url }}" {% if item.active %}
+                aria-current="page" {% endif %}>{{ item.label }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+    {% endif %}
+
     <main id="contenu" class="container app-main" tabindex="-1">
         {% include "partials/_alert.html" %}
         {% block content %}{% endblock %}

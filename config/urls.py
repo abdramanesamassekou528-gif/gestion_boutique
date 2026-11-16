@@ -25,4 +25,5 @@ urlpatterns = [
     path("health/ready", health.ready, name="health-ready"),
     path("admin/", admin.site.urls),
     path("", include("accounts.urls")),
+    path("", include("operations.urls")),
 ]

@@ -21,15 +21,35 @@ class ModuleTile:
 
 
 MODULES = (
-    ModuleTile("sales", "Ventes", "Préparer et valider une vente", Action.SALE_CREATE),
+    ModuleTile(
+        "sales", "Ventes", "Préparer et valider une vente", Action.SALE_CREATE, "sale-list"
+    ),
     ModuleTile(
         "payments", "Encaissements", "Enregistrer un règlement client", Action.PAYMENT_RECORD
     ),
     ModuleTile(
-        "customers", "Clients et crédit", "Fiches clients, plafonds, relevés", Action.CUSTOMER_VIEW
+        "customers", "Clients et crédit", "Fiches clients, plafonds, relevés",
+        Action.CUSTOMER_VIEW, "customer-list",
     ),
-    ModuleTile("catalog", "Catalogue", "Produits, unités et prix", Action.CATALOG_VIEW),
-    ModuleTile("stock", "Stock", "Réceptions, stock et inventaires", Action.STOCK_VIEW),
+    ModuleTile(
+        "catalog", "Catalogue", "Produits, unités et prix", Action.CATALOG_VIEW,
+        "catalog-product-list",
+    ),
+    ModuleTile(
+        "stock", "Stock", "Quantités, valeur et historique", Action.STOCK_VIEW, "stock-list"
+    ),
+    ModuleTile(
+        "receipts", "Réceptions", "Enregistrer les livraisons fournisseurs",
+        Action.STOCK_RECEIVE, "stock-receipt-list",
+    ),
+    ModuleTile(
+        "inventory", "Inventaire", "Compter le stock et corriger les écarts",
+        Action.STOCK_COUNT, "inventory-list",
+    ),
+    ModuleTile(
+        "settings", "Paramètres de la boutique", "Plafond de crédit et remises",
+        Action.CREDIT_SET_GLOBAL_LIMIT, "shop-settings",
+    ),
     ModuleTile("returns", "Retours", "Retours de marchandise et avoirs", Action.RETURN_REQUEST),
     ModuleTile("cash", "Caisse", "Ouverture, clôture et écarts", Action.CASH_OPEN),
     ModuleTile("exports", "Exports", "Exporter les données", Action.EXPORT_RUN),

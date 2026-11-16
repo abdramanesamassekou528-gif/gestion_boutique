@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Unités · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'catalog-product-list' %}">← Catalogue</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Unités</h1>
+        <p class="page-header__subtitle">Pièce, carton, kilogramme… Les unités à poids ou volume acceptent les
+            décimales.</p>
+    </div>
+</div>
+
+{% if units %}
+<div class="card-clean mb-4">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Libellé</th>
+                <th>Quantités décimales</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unit in units %}
+            <tr>
+                <td data-label="Code"><strong>{{ unit.code }}</strong></td>
+                <td data-label="Libellé">{{ unit.label }}</td>
+                <td data-label="Décimales">{% if unit.allows_decimal %}Oui{% else %}Non (entiers){% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucune unité pour le moment</h2>
+    <p class="empty-state__text">{% if can_manage %}Créez par exemple « Pièce », « Carton » et « Kilogramme ».{% else
+        %}Le gérant doit d'abord créer les unités.{% endif %}</p>
+</div>
+{% endif %}
+
+{% if can_manage and form %}
+<section class="card-clean form-card" aria-labelledby="titre-nouvelle-unite">
+    <h2 id="titre-nouvelle-unite" class="section-card__title">Nouvelle unité</h2>
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.code %}
+        {% include "partials/_form_field.html" with field=form.label %}
+        <div class="form-check mb-3">
+            {{ form.allows_decimal }}
+            <label class="form-check-label" for="{{ form.allows_decimal.id_for_label }}">{{ form.allows_decimal.label
+                }}</label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Créer l'unité</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

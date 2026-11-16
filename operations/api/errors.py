@@ -3,11 +3,14 @@ Format d'erreur unique de l'API :
 
     {"code": "BUSINESS_CONFLICT", "message": "...", "request_id": "..."}
 
-Conventions du dossier : 201 création, 400 contenu invalide, 403 accès interdit,
-409 conflit métier, 404 pour un objet hors périmètre.
+Conventions retenues (docs/api.md) : 201 création, 400 JSON illisible, 422 contenu invalide,
+403 accès interdit, 404 objet inexistant ou hors périmètre, 409 conflit métier.
 """
-from rest_framework.exceptions import NotAuthenticated
+from rest_framework.exceptions import NotAuthenticated, ValidationError
+from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
+
+from operations.exceptions import DomainError
 
 CODES_PAR_STATUT = {
     400: "VALIDATION_ERROR",
@@ -29,12 +32,20 @@ def _message(data):
 
 
 def exception_handler(exc, context):
+    request = context.get("request")
+    request_id = getattr(request, "request_id", "-")
+
+    if isinstance(exc, DomainError):
+        body = {"code": exc.code, "message": exc.message, "request_id": request_id}
+        if exc.details:
+            body["details"] = exc.details
+        return Response(body, status=exc.status_code)
+
     response = drf_exception_handler(exc, context)
     if response is None:
         return None  # erreur serveur : Django la journalise et répond 500
-
-    request = context.get("request")
-    request_id = getattr(request, "request_id", "-")
+    if isinstance(exc, ValidationError):
+        response.status_code = 422  # contenu invalide : toujours 422, jamais 400
     code = "UNAUTHENTICATED" if isinstance(exc, NotAuthenticated) else None
     code = code or CODES_PAR_STATUT.get(response.status_code, "ERROR")
 
@@ -43,3 +54,4 @@ def exception_handler(exc, context):
         body["details"] = response.data
     response.data = body
     return response
+

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Fournisseurs · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'stock-receipt-list' %}">← Réceptions</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Fournisseurs</h1>
+    </div>
+</div>
+
+{% if suppliers %}
+<div class="card-clean mb-4">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Téléphone</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for supplier in suppliers %}
+            <tr>
+                <td data-label="Nom"><strong>{{ supplier.name }}</strong></td>
+                <td data-label="Téléphone">{{ supplier.phone|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucun fournisseur</h2>
+    <p class="empty-state__text">Ajoutez votre premier fournisseur pour pouvoir enregistrer une réception.</p>
+</div>
+{% endif %}
+
+<section class="card-clean form-card" aria-labelledby="titre-nouveau-fournisseur">
+    <h2 id="titre-nouveau-fournisseur" class="section-card__title">Nouveau fournisseur</h2>
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=form.name %}
+        {% include "partials/_form_field.html" with field=form.phone %}
+        <button type="submit" class="btn btn-primary btn-lg">Ajouter le fournisseur</button>
+    </form>
+</section>
+{% endblock %}

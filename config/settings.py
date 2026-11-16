@@ -115,7 +115,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "fr"
-TIME_ZONE = "UTC"  # les dates sont stockées en UTC
+# Stockage en UTC ; affichage à l'heure de Bamako (UTC+0, sans heure d'été).
+TIME_ZONE = "Africa/Bamako"
 USE_I18N = True
 USE_TZ = True
 

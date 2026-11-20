@@ -107,3 +107,18 @@ Données de départ : `python manage.py seed_demo` (4 clients dont deux « Awa T
 | R-F02b-08 | Gérant | Renvoyer un inventaire compté au comptage avec un motif | Retour à « Ouvert » ; motif dans le journal d'audit ; sans motif : refusé | | |
 | R-F02b-09 | Magasinier | Saisir 1,5 pour un produit en pièces | Refus « n'accepte que des quantités entières » ; rien n'est enregistré | | |
 | R-F02b-10 | Administrateur | `python manage.py check_stock` après application | « stock cohérent » | | |
+
+## F05 : encaisser et affecter
+
+Données de départ : boutique « bko-centre », un caissier, un client « Awa Traoré » autorisé à crédit,
+une vente à crédit validée de 30 000 XOF (3 jeans à 10 000).
+
+| N° | Acteur | Étapes | Résultat attendu | Résultat observé | Version |
+|---|---|---|---|---|---|
+| R-F05-01 | Caissier | Encaisser 10 000 puis 5 000 en espèces sur la vente (BOU02) | Reste à payer 15 000 ; deux reçus `REG-…` distincts ; une seule vente | | |
+| R-F05-02 | Caissier | Rejouer le deuxième encaissement avec la même clé (BOU03) | Même reçu ; reste toujours 15 000 ; un seul paiement en base | | |
+| R-F05-03 | Caissier | Encaisser 35 000 pour un client qui doit 30 000 (BOU13) | Refus avec « montant maximal attendu 30000 » ; aucun paiement ni affectation | | |
+| R-F05-04 | Caissier | Encaisser 25 000 pour un client ayant trois ventes d'échéances différentes (BOU10) | Réparti sur les échéances les plus anciennes ; somme affectée = 25 000 | | |
+| R-F05-05 | Gérant | Affecter à la main 20 000 sur une vente dont le reste est 15 000 (BOU07) | Refus ; aucune affectation écrite ; rien d'enregistré | | |
+| R-F05-06 | Caissier | Tenter une affectation manuelle | Refus : droit réservé au gérant | | |
+| R-F05-07 | Gérant | Consulter le relevé du client | Vente 30 000, règlements, solde 15 000 expliqué ligne par ligne | | |

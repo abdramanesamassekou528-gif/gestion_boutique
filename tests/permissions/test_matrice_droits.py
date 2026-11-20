@@ -91,7 +91,7 @@ def test_chaque_action_a_un_libelle_et_chaque_role_une_entree():
 def test_la_matrice_documentee_est_a_jour():
     doc = Path(__file__).resolve().parents[2] / "docs" / "matrice-droits.md"
     contenu = doc.read_text(encoding="utf-8")
-    extrait = re.search(r"<!-- MATRICE:DEBUT -->\n(.*?)\n\n<!-- MATRICE:FIN -->", contenu, re.S)
+    extrait = re.search(r"<!-- MATRICE:DEBUT -->\n(.*?)\n\n<!-- MATRICE:FIN -->", contenu, re.DOTALL)
     assert extrait, "marqueurs MATRICE:DEBUT / MATRICE:FIN introuvables dans docs/matrice-droits.md"
     assert extrait.group(1).strip() == build_matrix().strip(), (
         "docs/matrice-droits.md n'est plus à jour : "

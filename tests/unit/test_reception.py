@@ -248,4 +248,4 @@ def test_une_sortie_enregistre_le_mouvement_et_baisse_la_balance(c):
 def test_la_base_refuse_un_stock_negatif_meme_en_contournant_les_services(c):
     receive(c["shop"], c["user"], c["fournisseur"], c["p1"], c["piece"], 1, 1000)
     with pytest.raises(IntegrityError), transaction.atomic():
-        StockBalance.objects.filter(product=c["p1"]).update(quantity=Decimal("-1"))
+        StockBalance.objects.filter(product=c["p1"]).update(quantity=Decimal(-1))

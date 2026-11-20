@@ -203,7 +203,7 @@ def test_le_gerant_voit_le_champ_de_derogation_le_vendeur_non(login, p):
 
 def test_un_produit_en_rupture_est_signale_dans_l_editeur(login, p):
     vente = make_draft(p["shop"], p["vendeur"], [(p["polo"], 5)])
-    StockBalance.objects.filter(product=p["polo"]).update(quantity=Decimal("2"))
+    StockBalance.objects.filter(product=p["polo"]).update(quantity=Decimal(2))
     page = html(login(p["vendeur"]).get(f"/ventes/{vente.pk}/"))
     assert "Stock insuffisant" in page and "2 pièce" in page
 

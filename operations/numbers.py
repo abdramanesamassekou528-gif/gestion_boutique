@@ -13,7 +13,7 @@ from .exceptions import ValidationFailed
 
 QTY_STEP = Decimal("0.001")
 COST_STEP = Decimal("0.0001")
-XOF_STEP = Decimal("1")
+XOF_STEP = Decimal(1)
 MAX_QTY = Decimal("99999999999.999")  # Decimal(14, 3)
 MAX_COST = Decimal("99999999999.9999")  # Decimal(16, 4)
 

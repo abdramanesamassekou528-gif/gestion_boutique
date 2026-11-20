@@ -167,8 +167,8 @@ def test_ventes_receptions_et_inventaire_en_parallele_sans_interblocage(c):
     sortie = run_parallel([valider(c, v) for v in ventes + inverses] + receptions)
 
     assert resultats(sortie) == ["ok"] * 12
-    assert StockBalance.objects.get(product=c["jean"]).quantity == Decimal("100") - 8 + 8
-    assert StockBalance.objects.get(product=c["tee"]).quantity == Decimal("100") - 8 + 8
+    assert StockBalance.objects.get(product=c["jean"]).quantity == Decimal(100) - 8 + 8
+    assert StockBalance.objects.get(product=c["tee"]).quantity == Decimal(100) - 8 + 8
     assert reconcile(c["shop"]) == []
 
 

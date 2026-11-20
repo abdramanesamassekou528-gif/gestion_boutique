@@ -278,10 +278,10 @@ def test_bou01_la_derniere_unite_ne_se_vend_qu_une_fois(v):
 # --- Remises ----------------------------------------------------------------------------
 
 def test_le_total_de_ligne_est_arrondi_demi_vers_le_haut():
-    assert sales.line_total(5000, Decimal("2"), Decimal("10")) == 9000
-    assert sales.line_total(650, Decimal("2.5"), Decimal("0")) == 1625
-    assert sales.line_total(1000, Decimal("1"), Decimal("12.5")) == 875
-    assert sales.line_total(333, Decimal("1"), Decimal("50")) == 167  # 166,5 -> 167
+    assert sales.line_total(5000, Decimal(2), Decimal(10)) == 9000
+    assert sales.line_total(650, Decimal("2.5"), Decimal(0)) == 1625
+    assert sales.line_total(1000, Decimal(1), Decimal("12.5")) == 875
+    assert sales.line_total(333, Decimal(1), Decimal(50)) == 167  # 166,5 -> 167
 
 
 def test_le_vendeur_peut_remiser_dans_la_limite(v):
@@ -309,7 +309,7 @@ def test_le_gerant_autorise_une_remise_et_le_vendeur_peut_ensuite_valider(v):
 
 def test_une_remise_hors_limite_sans_autorisation_est_refusee_a_la_validation(v):
     brouillon = make_draft(v["shop"], v["vendeur"], [(v["tee"], 2)])
-    SaleLine.objects.update(discount_percent=Decimal("40"))  # donnée manipulée hors du service
+    SaleLine.objects.update(discount_percent=Decimal(40))  # donnée manipulée hors du service
     with pytest.raises(BusinessConflict) as erreur:
         validate(v["shop"], v["vendeur"], brouillon)
     assert erreur.value.code == "DISCOUNT_NOT_AUTHORIZED"

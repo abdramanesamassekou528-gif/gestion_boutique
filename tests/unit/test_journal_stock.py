@@ -23,7 +23,7 @@ def c(shop, magasinier):
 
 
 def test_modifier_un_mouvement_est_refuse_par_le_modele(c):
-    c["mouvement"].quantity_delta = Decimal("99")
+    c["mouvement"].quantity_delta = Decimal(99)
     with pytest.raises(ImmutableRecord):
         c["mouvement"].save()
 
@@ -60,11 +60,11 @@ def test_le_signe_d_un_mouvement_doit_correspondre_a_son_type(c):
                 unit_cost_applied=1, balance_after=5, origin_type=MovementOrigin.SALE,
                 origin_id=1, created_by=c["user"])
     with pytest.raises(IntegrityError), transaction.atomic():
-        StockMovement.objects.create(kind=MovementKind.SORTIE, quantity_delta=Decimal("3"), **base)
+        StockMovement.objects.create(kind=MovementKind.SORTIE, quantity_delta=Decimal(3), **base)
     with pytest.raises(IntegrityError), transaction.atomic():
-        StockMovement.objects.create(kind=MovementKind.ENTREE, quantity_delta=Decimal("-3"), **base)
+        StockMovement.objects.create(kind=MovementKind.ENTREE, quantity_delta=Decimal(-3), **base)
     with pytest.raises(IntegrityError), transaction.atomic():
-        StockMovement.objects.create(kind=MovementKind.ENTREE, quantity_delta=Decimal("0"), **base)
+        StockMovement.objects.create(kind=MovementKind.ENTREE, quantity_delta=Decimal(0), **base)
 
 
 # --- Rapprochement balance / journal -----------------------------------------
@@ -74,7 +74,7 @@ def test_le_rapprochement_est_vide_quand_tout_est_coherent(c):
 
 
 def test_le_rapprochement_detecte_une_balance_trafiquee(c):
-    StockBalance.objects.update(quantity=Decimal("11"))
+    StockBalance.objects.update(quantity=Decimal(11))
     ecarts = reconcile(c["shop"])
     assert len(ecarts) == 1
     assert ecarts[0].expected == Decimal("10.000") and ecarts[0].actual == Decimal("11.000")
@@ -84,14 +84,14 @@ def test_le_rapprochement_detecte_un_mouvement_sans_balance_a_jour(c):
     balance = StockBalance.objects.get()
     StockMovement.objects.create(
         shop=c["shop"], product=c["produit"], warehouse=balance.warehouse,
-        kind=MovementKind.ENTREE, quantity_delta=Decimal("4"), unit_cost_applied=1,
+        kind=MovementKind.ENTREE, quantity_delta=Decimal(4), unit_cost_applied=1,
         balance_after=14, origin_type=MovementOrigin.RECEIPT, origin_id=1, created_by=c["user"],
     )
     assert reconcile(c["shop"])  # la somme du journal (14) diffère de la balance (10)
 
 
 def test_le_rapprochement_est_propre_a_la_boutique(c, other_shop):
-    StockBalance.objects.update(quantity=Decimal("11"))
+    StockBalance.objects.update(quantity=Decimal(11))
     assert reconcile(other_shop) == []
 
 
@@ -103,7 +103,7 @@ def test_le_rapprochement_detecte_un_mouvement_sans_balance(c):
     entrepot = Warehouse.objects.get(shop=c["shop"])
     StockMovement.objects.create(
         shop=c["shop"], product=autre, warehouse=entrepot, kind=MovementKind.ENTREE,
-        quantity_delta=Decimal("3"), unit_cost_applied=1, balance_after=3,
+        quantity_delta=Decimal(3), unit_cost_applied=1, balance_after=3,
         origin_type=MovementOrigin.RECEIPT, origin_id=1, created_by=c["user"],
     )
     ecarts = reconcile(c["shop"])

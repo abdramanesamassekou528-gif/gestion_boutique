@@ -101,6 +101,10 @@ DATABASES = {
         "NAME": required_env("DB_NAME"),
         "USER": required_env("DB_USER"),
         "PASSWORD": required_env("DB_PASSWORD"),
+        # Secondes pendant lesquelles une connexion à PostgreSQL est conservée entre deux requêtes.
+        # 0 (défaut) : une nouvelle connexion à chaque requête. En développement sous Windows avec
+        # Docker, 60 évite un coût de connexion répété à chaque page.
+        "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "0")),
     }
 }
 # Les transactions sont ouvertes explicitement dans operations/services/,

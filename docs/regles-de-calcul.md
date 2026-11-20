@@ -108,3 +108,21 @@ la casse) ou si leur téléphone coïncide sur ses **8 derniers chiffres** (l'in
 
 Les dates sont **stockées en UTC**. Le fuseau métier est **Africa/Bamako** (UTC+0, sans heure d'été) :
 affichage `jj/mm/aaaa hh:mm`. Une date de réception ne peut pas être dans le futur (tolérance 5 minutes).
+
+## Règlements et relevé (F05)
+
+**Montants** : XOF entiers partout (règlement, affectation). Une décimale, un float ou une valeur
+négative est refusé.
+
+**Affectation d'un règlement** : sans choix manuel, répartition sur les ventes à régler par échéance
+croissante ; égalité : date de validation de la vente, puis identifiant. La somme affectée ne dépasse
+ni le règlement ni le reste à payer de chaque vente. Un reliquat non affecté est **refusé** (le
+montant maximal attendu est indiqué). Une vente au comptant se règle comme une vente à crédit (c'est le
+caissier qui encaisse) mais n'entre jamais dans l'encours.
+
+**Reçu stable** : chaque affectation garde le reste à payer de la vente **après** elle
+(`sale_balance_after`) ; le reçu ne change pas si un prix ou un solde est recalculé plus tard.
+
+**Relevé client** : suite chronologique des ventes à crédit (débit), règlements affectés et avoirs
+(crédit), avec solde courant. Exemple (BOU02) : vente 30 000, règlements 10 000 puis 5 000 → solde 15 000.
+

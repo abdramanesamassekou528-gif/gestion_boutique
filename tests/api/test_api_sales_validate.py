@@ -5,7 +5,13 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
-from operations.models import CreditOverride, Sale, SaleStatus, StockBalance, StockMovement
+from operations.models import (
+    CreditOverride,
+    Sale,
+    SaleStatus,
+    StockBalance,
+    StockMovement,
+)
 from tests.factories import (
     authorize_credit,
     create_product,

@@ -91,7 +91,7 @@ def test_un_seuil_d_alerte_decimal_exige_une_unite_decimale(shop, piece):
 def test_conversion_explicite_un_carton_vaut_24_pieces(shop, piece, carton):
     produit = create_product(shop, piece)
     catalog.add_conversion(product=produit, unit=carton, factor="24")
-    base, facteur = catalog.to_base_quantity(produit, Decimal("2"), carton)
+    base, facteur = catalog.to_base_quantity(produit, Decimal(2), carton)
     assert base == Decimal("48.000")
     assert facteur == Decimal("24.000")
 
@@ -99,7 +99,7 @@ def test_conversion_explicite_un_carton_vaut_24_pieces(shop, piece, carton):
 def test_sans_conversion_definie_la_saisie_en_carton_est_refusee(shop, piece, carton):
     produit = create_product(shop, piece)
     with pytest.raises(ValidationFailed, match="aucune conversion"):
-        catalog.to_base_quantity(produit, Decimal("1"), carton)
+        catalog.to_base_quantity(produit, Decimal(1), carton)
 
 
 def test_un_carton_decimal_est_refuse_si_l_unite_carton_est_entiere(shop, piece, carton):

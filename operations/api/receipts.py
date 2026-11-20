@@ -8,7 +8,11 @@ from rest_framework.response import Response
 from accounts.permissions import Action, has_action
 from accounts.scoping import get_membership
 from operations.services.idempotency import validate_key
-from operations.services.stock import MAX_LINES, create_receipt_once, normalize_receipt_payload
+from operations.services.stock import (
+    MAX_LINES,
+    create_receipt_once,
+    normalize_receipt_payload,
+)
 
 
 class ReceiptLineSerializer(serializers.Serializer):
@@ -17,7 +21,7 @@ class ReceiptLineSerializer(serializers.Serializer):
     quantity = serializers.DecimalField(
         max_digits=14, decimal_places=3, min_value=Decimal("0.001")
     )
-    unit_cost = serializers.DecimalField(max_digits=16, decimal_places=4, min_value=Decimal("0"))
+    unit_cost = serializers.DecimalField(max_digits=16, decimal_places=4, min_value=Decimal(0))
 
 
 class ReceiptSerializer(serializers.Serializer):

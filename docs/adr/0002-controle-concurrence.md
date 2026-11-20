@@ -35,6 +35,10 @@ Option 1.
   à crédit la verrouille avant de lire les encours : deux ventes simultanées sont donc traitées l'une après
   l'autre et le plafond global ne peut pas être dépassé. Les paiements et avoirs ne la verrouillent pas : ils
   ne font que baisser l'encours, une lecture un peu ancienne est seulement plus prudente.
+- **Règlements (F05)** : ils suivent l'ordre global. Ils ne verrouillent ni le crédit de la boutique ni
+  le client (ils ne font que baisser l'encours) mais **verrouillent la ou les ventes par identifiant**
+  (`services/locking.py`) : deux règlements simultanés ne peuvent pas dépasser ensemble le solde (le
+  second relit le solde sous verrou) et une même clé d'idempotence envoyée deux fois n'a qu'un effet.
 - **Inventaire** : la ligne d'inventaire est verrouillée pour chaque changement d'état ; l'application est
   protégée par l'état (« approuvé ») et par une contrainte d'unicité sur l'ajustement : un double clic ou
   trois requêtes simultanées n'ont qu'un seul effet.

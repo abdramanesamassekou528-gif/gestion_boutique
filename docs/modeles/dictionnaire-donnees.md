@@ -11,6 +11,409 @@ Règles de calcul et d'arrondi : `docs/regles-de-calcul.md`.
 <!-- DICTIONNAIRE:DEBUT -->
 ### accounts.Shop — boutique
 
+### accounts.Shop ΓÇö boutique
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `created_at` | DateTimeField | non | ΓÇö |
+| `updated_at` | DateTimeField | non | ΓÇö |
+| `code` | SlugField | oui | ΓÇö |
+| `name` | CharField(120) | oui | ΓÇö |
+| `active` | BooleanField | non | d├⌐faut : True |
+| `seller_discount_limit_percent` | PositiveSmallIntegerField | non | d├⌐faut : 10 |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `boutique_limite_remise_valide`
+
+### accounts.Membership ΓÇö profil boutique
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `user` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `role` | CharField(20) | oui | valeurs : VENDEUR, CAISSIER, MAGASINIER, GERANT |
+| `active` | BooleanField | non | d├⌐faut : True |
+
+Contraintes :
+- unicit├⌐ (user, shop) ΓÇö `un_profil_par_utilisateur_et_boutique`
+- unicit├⌐ (user) (si actif) ΓÇö `un_seul_profil_actif_par_utilisateur`
+- contr├┤le de validit├⌐ ΓÇö `role_valide`
+
+### accounts.LoginAttempt ΓÇö tentative de connexion
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `username` | CharField(150) | oui | ΓÇö |
+| `ip` | GenericIPAddressField | non | ΓÇö |
+| `success` | BooleanField | oui | ΓÇö |
+
+### operations.Unit ΓÇö unit├⌐
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `code` | CharField(20) | oui | ΓÇö |
+| `label` | CharField(60) | oui | ΓÇö |
+| `allows_decimal` | BooleanField | non | d├⌐faut : False |
+
+Contraintes :
+- unicit├⌐ (shop, code) ΓÇö `unite_code_unique_par_boutique`
+
+### operations.Product ΓÇö produit
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `reference` | CharField(60) | oui | ΓÇö |
+| `name` | CharField(150) | oui | ΓÇö |
+| `unit` | ForeignKey | oui | ΓåÆ operations.Unit (PROTECT) |
+| `sale_price` | BigIntegerField | oui | ΓÇö |
+| `min_stock` | DecimalField(14,3) | non | d├⌐faut : 0 |
+| `active` | BooleanField | non | d├⌐faut : True |
+
+Contraintes :
+- unicit├⌐ (shop, reference) ΓÇö `produit_reference_unique_par_boutique`
+- contr├┤le de validit├⌐ ΓÇö `produit_prix_positif`
+- contr├┤le de validit├⌐ ΓÇö `produit_seuil_positif`
+
+### operations.UnitConversion ΓÇö conversion d'unit├⌐
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `unit` | ForeignKey | oui | ΓåÆ operations.Unit (PROTECT) |
+| `factor` | DecimalField(12,3) | oui | ΓÇö |
+
+Contraintes :
+- unicit├⌐ (product, unit) ΓÇö `conversion_unique_par_produit_et_unite`
+- contr├┤le de validit├⌐ ΓÇö `conversion_facteur_positif`
+
+### operations.Supplier ΓÇö fournisseur
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `name` | CharField(150) | oui | ΓÇö |
+| `phone` | CharField(30) | oui | ΓÇö |
+| `active` | BooleanField | non | d├⌐faut : True |
+
+Contraintes :
+- unicit├⌐ (shop, name) ΓÇö `fournisseur_nom_unique_par_boutique`
+
+### operations.Warehouse ΓÇö magasin
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `name` | CharField(80) | oui | ΓÇö |
+
+Contraintes :
+- unicit├⌐ (shop, name) ΓÇö `magasin_nom_unique_par_boutique`
+
+### operations.Receipt ΓÇö r├⌐ception
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `warehouse` | ForeignKey | oui | ΓåÆ operations.Warehouse (PROTECT) |
+| `supplier` | ForeignKey | oui | ΓåÆ operations.Supplier (PROTECT) |
+| `supplier_reference` | CharField(60) | oui | ΓÇö |
+| `received_at` | DateTimeField | oui | ΓÇö |
+| `note` | CharField(255) | oui | ΓÇö |
+| `created_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+
+### operations.ReceiptLine ΓÇö ligne de r├⌐ception
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `receipt` | ForeignKey | oui | ΓåÆ operations.Receipt (PROTECT) |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `unit` | ForeignKey | oui | ΓåÆ operations.Unit (PROTECT) |
+| `quantity` | DecimalField(14,3) | oui | ΓÇö |
+| `conversion_factor` | DecimalField(12,3) | non | d├⌐faut : 1 |
+| `base_quantity` | DecimalField(14,3) | oui | ΓÇö |
+| `unit_cost` | DecimalField(16,4) | oui | ΓÇö |
+| `base_unit_cost` | DecimalField(16,4) | oui | ΓÇö |
+| `movement` | OneToOneField | oui | ΓåÆ operations.StockMovement (PROTECT) |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `ligne_reception_quantite_positive`
+- contr├┤le de validit├⌐ ΓÇö `ligne_reception_base_positive`
+- contr├┤le de validit├⌐ ΓÇö `ligne_reception_cout_positif`
+
+### operations.StockBalance ΓÇö balance de stock
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `warehouse` | ForeignKey | oui | ΓåÆ operations.Warehouse (PROTECT) |
+| `quantity` | DecimalField(14,3) | non | d├⌐faut : 0 |
+| `avg_cost` | DecimalField(16,4) | non | d├⌐faut : 0 |
+
+Contraintes :
+- unicit├⌐ (product, warehouse) ΓÇö `balance_unique_par_produit_et_magasin`
+- contr├┤le de validit├⌐ ΓÇö `stock_jamais_negatif`
+- contr├┤le de validit├⌐ ΓÇö `cout_moyen_positif`
+
+### operations.StockMovement ΓÇö mouvement de stock
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `warehouse` | ForeignKey | oui | ΓåÆ operations.Warehouse (PROTECT) |
+| `kind` | CharField(12) | oui | valeurs : ENTREE, SORTIE, RETOUR, CORRECTION |
+| `quantity_delta` | DecimalField(14,3) | oui | ΓÇö |
+| `unit_cost_applied` | DecimalField(16,4) | oui | ΓÇö |
+| `balance_after` | DecimalField(14,3) | oui | ΓÇö |
+| `origin_type` | CharField(12) | oui | valeurs : RECEIPT, SALE, RETURN, INVENTORY |
+| `origin_id` | BigIntegerField | oui | ΓÇö |
+| `created_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `mouvement_signe_coherent`
+- contr├┤le de validit├⌐ ΓÇö `mouvement_stock_apres_positif`
+
+### operations.InventoryCount ΓÇö inventaire
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `warehouse` | ForeignKey | oui | ΓåÆ operations.Warehouse (PROTECT) |
+| `status` | CharField(10) | non | valeurs : OUVERT, COMPTE, APPROUVE, APPLIQUE ; d├⌐faut : OUVERT |
+| `note` | CharField(255) | oui | ΓÇö |
+| `created_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `counted_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `counted_at` | DateTimeField | non | ΓÇö |
+| `approved_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `approved_at` | DateTimeField | non | ΓÇö |
+| `version` | PositiveIntegerField | non | d├⌐faut : 1 |
+
+Contraintes :
+- unicit├⌐ (warehouse) (si actif) ΓÇö `un_seul_inventaire_en_cours_par_magasin`
+- contr├┤le de validit├⌐ ΓÇö `inventaire_approbation_tracee`
+
+### operations.InventoryLine ΓÇö ligne d'inventaire
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `inventory` | ForeignKey | oui | ΓåÆ operations.InventoryCount (PROTECT) |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `theoretical_qty` | DecimalField(14,3) | non | ΓÇö |
+| `counted_qty` | DecimalField(14,3) | non | ΓÇö |
+| `counted_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `counted_at` | DateTimeField | non | ΓÇö |
+
+Contraintes :
+- unicit├⌐ (inventory, product) ΓÇö `une_ligne_par_produit_et_inventaire`
+- contr├┤le de validit├⌐ ΓÇö `ligne_inventaire_comptee_en_entier`
+- contr├┤le de validit├⌐ ΓÇö `quantite_comptee_positive`
+
+### operations.StockAdjustment ΓÇö ajustement de stock
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `inventory` | OneToOneField | oui | ΓåÆ operations.InventoryCount (PROTECT) |
+| `applied_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `applied_at` | DateTimeField | oui | ΓÇö |
+| `net_value` | BigIntegerField | non | d├⌐faut : 0 |
+
+### operations.Customer ΓÇö client
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `name` | CharField(150) | oui | ΓÇö |
+| `name_key` | CharField(150) | oui | ΓÇö |
+| `phone` | CharField(30) | oui | ΓÇö |
+| `phone_digits` | CharField(30) | oui | ΓÇö |
+| `neighborhood` | CharField(100) | oui | ΓÇö |
+| `note` | CharField(200) | oui | ΓÇö |
+| `active` | BooleanField | non | d├⌐faut : True |
+
+### operations.CreditPolicy ΓÇö politique de cr├⌐dit
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `customer` | OneToOneField | oui | ΓåÆ operations.Customer (PROTECT) |
+| `credit_limit` | BigIntegerField | non | d├⌐faut : 0 |
+| `authorized` | BooleanField | non | d├⌐faut : False |
+| `authorized_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `authorized_at` | DateTimeField | non | ΓÇö |
+| `note` | CharField(255) | oui | ΓÇö |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `plafond_client_positif`
+- contr├┤le de validit├⌐ ΓÇö `autorisation_credit_tracee`
+
+### operations.ShopCreditSettings ΓÇö param├¿tres de cr├⌐dit de la boutique
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `global_limit` | BigIntegerField | non | d├⌐faut : 0 |
+| `version` | PositiveIntegerField | non | d├⌐faut : 1 |
+| `updated_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+
+Contraintes :
+- unicit├⌐ (shop) ΓÇö `parametres_credit_uniques_par_boutique`
+- contr├┤le de validit├⌐ ΓÇö `plafond_global_positif`
+
+### operations.Sale ΓÇö vente
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `customer` | ForeignKey | non | ΓåÆ operations.Customer (PROTECT) |
+| `customer_label` | CharField(220) | oui | ΓÇö |
+| `mode` | CharField(10) | non | valeurs : COMPTANT, CREDIT ; d├⌐faut : COMPTANT |
+| `status` | CharField(30) | non | valeurs : BROUILLON, VALIDEE, PARTIELLEMENT_RETOURNEE, RETOURNEE ; d├⌐faut : BROUILLON |
+| `due_date` | DateField | non | ΓÇö |
+| `note` | CharField(255) | oui | ΓÇö |
+| `total` | BigIntegerField | non | d├⌐faut : 0 |
+| `created_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `validated_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `validated_at` | DateTimeField | non | ΓÇö |
+| `version` | PositiveIntegerField | non | d├⌐faut : 1 |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `vente_total_positif`
+- contr├┤le de validit├⌐ ΓÇö `vente_validee_tracee`
+- contr├┤le de validit├⌐ ΓÇö `vente_credit_valide_a_client_et_echeance`
+
+### operations.SaleLine ΓÇö ligne de vente
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `sale` | ForeignKey | oui | ΓåÆ operations.Sale (PROTECT) |
+| `product` | ForeignKey | oui | ΓåÆ operations.Product (PROTECT) |
+| `quantity` | DecimalField(14,3) | oui | ΓÇö |
+| `discount_percent` | DecimalField(5,2) | non | d├⌐faut : 0 |
+| `discount_authorized_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `product_label` | CharField(220) | oui | ΓÇö |
+| `unit_label` | CharField(60) | oui | ΓÇö |
+| `unit_price` | BigIntegerField | non | ΓÇö |
+| `line_total` | BigIntegerField | non | ΓÇö |
+| `unit_cost` | DecimalField(16,4) | non | ΓÇö |
+
+Contraintes :
+- unicit├⌐ (sale, product) ΓÇö `une_ligne_par_produit_et_vente`
+- contr├┤le de validit├⌐ ΓÇö `ligne_vente_quantite_positive`
+- contr├┤le de validit├⌐ ΓÇö `ligne_vente_remise_valide`
+- contr├┤le de validit├⌐ ΓÇö `ligne_vente_figee_en_entier`
+
+### operations.CreditOverride ΓÇö d├⌐rogation de plafond
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `sale` | ForeignKey | oui | ΓåÆ operations.Sale (PROTECT) |
+| `reason` | CharField(255) | oui | ΓÇö |
+| `authorized_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `details` | JSONField | non | ΓÇö |
+
+### operations.Payment ΓÇö r├¿glement
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `customer` | ForeignKey | non | ΓåÆ operations.Customer (PROTECT) |
+| `amount` | BigIntegerField | oui | ΓÇö |
+| `method` | CharField(10) | oui | valeurs : ESPECES, MOBILE, AUTRE |
+| `received_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `note` | CharField(255) | oui | ΓÇö |
+| `reference` | CharField(60) | oui | ΓÇö |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `reglement_montant_positif`
+
+### operations.PaymentAllocation ΓÇö affectation de r├¿glement
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `payment` | ForeignKey | oui | ΓåÆ operations.Payment (PROTECT) |
+| `sale` | ForeignKey | oui | ΓåÆ operations.Sale (PROTECT) |
+| `amount` | BigIntegerField | oui | ΓÇö |
+| `manual` | BooleanField | non | d├⌐faut : False |
+| `modified_by` | ForeignKey | non | ΓåÆ auth.User (PROTECT) |
+| `reason` | CharField(255) | oui | ΓÇö |
+| `sale_balance_after` | BigIntegerField | non | ΓÇö |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `affectation_reste_positif`
+- contr├┤le de validit├⌐ ΓÇö `affectation_montant_positif`
+- contr├┤le de validit├⌐ ΓÇö `affectation_manuelle_tracee`
+
+### operations.CreditNote ΓÇö avoir
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `sale` | ForeignKey | oui | ΓåÆ operations.Sale (PROTECT) |
+| `amount` | BigIntegerField | oui | ΓÇö |
+| `reason` | CharField(255) | oui | ΓÇö |
+| `created_by` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+
+Contraintes :
+- contr├┤le de validit├⌐ ΓÇö `avoir_montant_positif`
+
+### operations.IdempotencyRecord ΓÇö enregistrement d'idempotence
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `scope` | CharField(60) | oui | ΓÇö |
+| `key` | CharField(128) | oui | ΓÇö |
+| `request_hash` | CharField(64) | oui | ΓÇö |
+| `response_status` | PositiveSmallIntegerField | non | ΓÇö |
+| `response_body` | JSONField | non | ΓÇö |
+
+Contraintes :
+- unicit├⌐ (shop, scope, key) ΓÇö `idempotence_unique_par_perimetre_et_cle`
+
+### operations.AuditLog ΓÇö entr├⌐e du journal d'audit
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | D├⌐tails |
+| --- | --- | --- | --- |
+| `actor` | ForeignKey | oui | ΓåÆ auth.User (PROTECT) |
+| `action` | CharField(60) | oui | ΓÇö |
+| `object_type` | CharField(40) | oui | ΓÇö |
+| `object_id` | BigIntegerField | oui | ΓÇö |
+| `details` | JSONField | non | ΓÇö |
+
 | Champ | Type | Obligatoire | Détails |
 | --- | --- | --- | --- |
 | `created_at` | DateTimeField | non | — |

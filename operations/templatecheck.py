@@ -11,7 +11,7 @@ from pathlib import Path
 
 from django.template import Engine, TemplateSyntaxError
 
-TAG = re.compile(r"\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}", re.S)
+TAG = re.compile(r"\{\{.*?\}\}|\{%.*?%\}|\{#.*?#\}", re.DOTALL)
 OPERATOR = re.compile(r"\s*(==|!=|<=|>=)\s*")
 GLUED = re.compile(r"\S(==|!=|<=|>=)|(==|!=|<=|>=)\S")
 MAX_TAG = 400  # une « balise » plus longue est probablement une balise non fermée

@@ -63,7 +63,7 @@ def test_parcours_complet_unite_produit_conversion_reception_stock(login, gerant
 
     # 5. La page de saisie transmet les produits, unités et conversions au script
     page = html(client.get("/stock/receptions/nouvelle/"))
-    donnees = json.loads(re.search(r'id="receipt-data"[^>]*>(.*?)</script>', page, re.S).group(1))
+    donnees = json.loads(re.search(r'id="receipt-data"[^>]*>(.*?)</script>', page, re.DOTALL).group(1))
     assert donnees["suppliers"] == [{"id": fournisseur.pk, "name": "Grossiste Bamako"}]
     ligne = donnees["products"][0]
     assert ligne["reference"] == "TEE-001"

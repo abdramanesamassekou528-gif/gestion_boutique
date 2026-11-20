@@ -155,5 +155,59 @@ Réponse 200 (rejouée : 200 aussi, avec `Idempotent-Replayed: true`) :
 | 422 | `VALIDATION_ERROR` | Vente vide, total nul, client ou échéance manquants, produit désactivé, motif de dérogation trop court |
 | 400, 405 | | JSON illisible, méthode non prévue |
 
-*(Les routes `POST /api/payments`, `POST /api/sales/{id}/returns` et `GET /api/customers/{id}/statement`
-seront documentées avec leur fonctionnalité.)*
+*(La route `POST /api/sales/{id}/returns` sera documentée avec F06.)*
+
+## POST /api/payments
+
+Enregistre un règlement et ses affectations aux ventes (F05). Droit : `payment.record` (caissier,
+gérant). En-tête `Idempotency-Key` obligatoire.
+
+```
+POST /api/payments
+Idempotency-Key: 9df2-demo-reglement-0001
+{"sale_id": 12, "amount": 5000, "method": "ESPECES", "reference": "DEMO-001"}
+```
+
+| Champ | Obligatoire | Détail |
+|---|---|---|
+| `amount` | oui | XOF entiers, strictement positif |
+| `method` | oui | `ESPECES`, `MOBILE` ou `AUTRE` |
+| `sale_id` | un des deux | règle cette vente |
+| `customer_id` | un des deux | répartit sur les ventes du client, échéances les plus anciennes d'abord |
+| `allocations` | non | `[{"sale_id", "amount"}]` : répartition manuelle, droit `payment.allocate_manual` (gérant) et `reason` obligatoires |
+| `reason`, `reference`, `note` | non | texte libre (`reason` obligatoire si `allocations`) |
+
+Réponse **201** : `{"id", "receipt_number": "REG-000001", "amount", "method", "customer",
+"received_at", "allocations": [{"sale_id", "sale_number", "amount", "balance_after", "manual"}]}`.
+`balance_after` est le reste à payer **figé** au moment du règlement (reçu stable). Rejouée avec la
+même clé et le même contenu, la requête renvoie le même corps (`Idempotent-Replayed: true`) sans
+nouvel effet.
+
+| Statut | `code` | Cas |
+|---|---|---|
+| 201 | | Règlement créé (ou rejoué) |
+| 403 | `FORBIDDEN` | Rôle sans `payment.record` ; `allocations` envoyé sans `payment.allocate_manual` |
+| 404 | `NOT_FOUND` | Vente inexistante ou d'une autre boutique |
+| 409 | `PAYMENT_EXCEEDS_BALANCE` | Au-dessus de ce qui est dû ; `details` : `amount`, `max_amount` (BOU13) |
+| 409 | `NOTHING_TO_PAY` | Rien à régler pour ce client ou cette vente |
+| 409 | `ALLOCATION_EXCEEDS_BALANCE` | Affectation manuelle au-dessus du reste à payer d'une vente (BOU07) |
+| 409 | `ALLOCATION_EXCEEDS_PAYMENT` | Somme affectée au-dessus du règlement (BOU07) |
+| 409 | `UNALLOCATED_REMAINDER` | Affectation manuelle qui n'affecte pas tout le règlement |
+| 409 | `SALE_NOT_PAYABLE` | Vente non validée ou entièrement retournée |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | Même clé, contenu ou auteur différent |
+| 422 | `VALIDATION_ERROR` | Montant nul, négatif ou décimal ; moyen inconnu ; ni client ni vente ; clé absente |
+
+Aucune écriture partielle : en cas de refus, ni règlement ni affectation n'existent.
+
+## GET /api/payments/proposal?amount=…&customer_id=… (ou sale_id=…)
+
+Affectation **proposée avant validation**, sans aucune écriture. Même ordre que l'enregistrement :
+échéance la plus ancienne, puis date de validation de la vente, puis identifiant. Réponse 200 :
+`{"amount", "max_amount", "unallocated", "allocations": [{"sale_id", "sale_number", "due_date",
+"balance", "amount"}]}`.
+
+## GET /api/customers/{id}/statement
+
+Relevé d'un client (droit `statement.view`) : `{"customer", "lines", "balance", "outstanding"}`.
+Chaque ligne : `date`, `type` (`SALE`, `PAYMENT`, `CREDIT_NOTE`), `reference`, `label`, `debit`,
+`credit`, `balance` (solde courant). 404 si le client n'est pas de la boutique.

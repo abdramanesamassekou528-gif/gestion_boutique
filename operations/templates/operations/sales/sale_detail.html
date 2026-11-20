@@ -10,23 +10,17 @@
         <p class="page-header__subtitle">
             <span class="badge-status badge-status--ok">{{ sale.get_status_display }}</span>
             <span class="badge-status badge-status--info">{{ sale.get_mode_display }}</span>
-            <span class="badge-status {% if balance == 0 %}badge-status--ok{% else %}badge-status--low{% endif %}">{{
-                settlement }}</span>
+            <span class="badge-status {% if balance == 0 %}badge-status--ok{% else %}badge-status--low{% endif %}">{{ settlement }}</span>
         </p>
     </div>
-    <div class="page-header__actions"><a class="btn btn-primary" href="{% url 'sale-receipt' sale.pk %}">Voir le
-            reçu</a></div>
+    <div class="page-header__actions"><a class="btn btn-primary" href="{% url 'sale-receipt' sale.pk %}">Voir le reçu</a></div>
 </div>
 
 <div class="stat-grid">
     <div class="stat"><span class="stat__label">Total</span><span class="stat__value">{{ sale.total|xof }}</span></div>
-    <div class="stat {% if balance %}stat--warn{% endif %}"><span class="stat__label">Reste à payer</span><span
-            class="stat__value">{{ balance|xof }}</span></div>
-    {% if sale.due_date %}<div class="stat"><span class="stat__label">Échéance</span><span
-            class="stat__value stat__value--small">{{ sale.due_date|date:"d/m/Y" }}</span></div>{% endif %}
-    <div class="stat"><span class="stat__label">Client</span><span class="stat__value stat__value--small">{% if
-            sale.customer %}<a href="{% url 'customer-detail' sale.customer_id %}">{{ sale.customer_label }}</a>{% else
-            %}Sans client{% endif %}</span></div>
+    <div class="stat {% if balance %}stat--warn{% endif %}"><span class="stat__label">Reste à payer</span><span class="stat__value">{{ balance|xof }}</span></div>
+    {% if sale.due_date %}<div class="stat"><span class="stat__label">Échéance</span><span class="stat__value stat__value--small">{{ sale.due_date|date:"d/m/Y" }}</span></div>{% endif %}
+    <div class="stat"><span class="stat__label">Client</span><span class="stat__value stat__value--small">{% if sale.customer %}<a href="{% url 'customer-detail' sale.customer_id %}">{{ sale.customer_label }}</a>{% else %}Sans client{% endif %}</span></div>
 </div>
 
 <div class="card-clean">
@@ -46,23 +40,20 @@
                 <td data-label="Produit">{{ line.product_label }}</td>
                 <td data-label="Quantité" class="text-end">{{ line.quantity|qty }} {{ line.unit_label }}</td>
                 <td data-label="Prix" class="text-end">{{ line.unit_price|xof }}</td>
-                <td data-label="Remise" class="text-end">{% if line.discount_percent %}{{ line.discount_percent|qty }}
-                    %{% else %}—{% endif %}</td>
+                <td data-label="Remise" class="text-end">{% if line.discount_percent %}{{ line.discount_percent|qty }} %{% else %}—{% endif %}</td>
                 <td data-label="Total" class="text-end">{{ line.line_total|xof }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
-<p class="text-secondary small mt-2">Validée le {{ sale.validated_at|date:"d/m/Y à H:i" }}. Prix, remises et libellés
-    sont figés : un changement de prix ultérieur ne les modifie pas.</p>
+<p class="text-secondary small mt-2">Validée le {{ sale.validated_at|date:"d/m/Y à H:i" }}. Prix, remises et libellés sont figés : un changement de prix ultérieur ne les modifie pas.</p>
 
 {% if overrides %}
 <section class="duplicate-box mt-3">
     <h2 class="duplicate-box__title">Dérogation de plafond accordée</h2>
     {% for override in overrides %}
-    <p class="mb-1"><strong>{{ override.authorized_by.get_full_name|default:override.authorized_by.username }}</strong>
-        : « {{ override.reason }} »</p>
+    <p class="mb-1"><strong>{{ override.authorized_by.get_full_name|default:override.authorized_by.username }}</strong> : « {{ override.reason }} »</p>
     {% endfor %}
 </section>
 {% endif %}

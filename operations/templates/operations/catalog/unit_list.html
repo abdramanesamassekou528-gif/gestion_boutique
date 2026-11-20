@@ -6,8 +6,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-header__title">Unités</h1>
-        <p class="page-header__subtitle">Pièce, carton, kilogramme… Les unités à poids ou volume acceptent les
-            décimales.</p>
+        <p class="page-header__subtitle">Pièce, carton, kilogramme… Les unités à poids ou volume acceptent les décimales.</p>
     </div>
 </div>
 
@@ -35,8 +34,7 @@
 {% else %}
 <div class="empty-state">
     <h2 class="empty-state__title">Aucune unité pour le moment</h2>
-    <p class="empty-state__text">{% if can_manage %}Créez par exemple « Pièce », « Carton » et « Kilogramme ».{% else
-        %}Le gérant doit d'abord créer les unités.{% endif %}</p>
+    <p class="empty-state__text">{% if can_manage %}Créez par exemple « Pièce », « Carton » et « Kilogramme ».{% else %}Le gérant doit d'abord créer les unités.{% endif %}</p>
 </div>
 {% endif %}
 
@@ -52,8 +50,7 @@
         {% include "partials/_form_field.html" with field=form.label %}
         <div class="form-check mb-3">
             {{ form.allows_decimal }}
-            <label class="form-check-label" for="{{ form.allows_decimal.id_for_label }}">{{ form.allows_decimal.label
-                }}</label>
+            <label class="form-check-label" for="{{ form.allows_decimal.id_for_label }}">{{ form.allows_decimal.label }}</label>
         </div>
         <button type="submit" class="btn btn-primary btn-lg">Créer l'unité</button>
     </form>

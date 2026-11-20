@@ -10,8 +10,7 @@
     </div>
     {% if not running %}
     <div class="page-header__actions">
-        <form method="post" action="{% url 'inventory-open' %}">{% csrf_token %}<button type="submit"
-                class="btn btn-primary">Ouvrir un inventaire</button></form>
+        <form method="post" action="{% url 'inventory-open' %}">{% csrf_token %}<button type="submit" class="btn btn-primary">Ouvrir un inventaire</button></form>
     </div>
     {% endif %}
 </div>
@@ -19,8 +18,7 @@
 {% if running %}
 <div class="duplicate-box">
     <h2 class="duplicate-box__title">Inventaire {{ running.number }} en cours</h2>
-    <p class="mb-2">État : <strong>{{ running.get_status_display }}</strong>. Un seul inventaire peut être en cours à la
-        fois.</p>
+    <p class="mb-2">État : <strong>{{ running.get_status_display }}</strong>. Un seul inventaire peut être en cours à la fois.</p>
     <a class="btn btn-primary" href="{% url 'inventory-detail' running.pk %}">Reprendre</a>
 </div>
 {% endif %}
@@ -39,13 +37,11 @@
         <tbody>
             {% for inventory in page %}
             <tr>
-                <td data-label="Inventaire"><a class="fw-semibold" href="{% url 'inventory-detail' inventory.pk %}">{{
-                        inventory.number }}</a></td>
+                <td data-label="Inventaire"><a class="fw-semibold" href="{% url 'inventory-detail' inventory.pk %}">{{ inventory.number }}</a></td>
                 <td data-label="Ouvert le">{{ inventory.created_at|date:"d/m/Y H:i" }}</td>
                 <td data-label="Par">{{ inventory.created_by.get_full_name|default:inventory.created_by.username }}</td>
                 <td data-label="État"><span
-                        class="badge-status {% if inventory.status == 'APPLIQUE' %}badge-status--ok{% elif inventory.status == 'APPROUVE' %}badge-status--info{% else %}badge-status--low{% endif %}">{{
-                        inventory.get_status_display }}</span></td>
+                        class="badge-status {% if inventory.status == 'APPLIQUE' %}badge-status--ok{% elif inventory.status == 'APPROUVE' %}badge-status--info{% else %}badge-status--low{% endif %}">{{ inventory.get_status_display }}</span></td>
             </tr>
             {% endfor %}
         </tbody>

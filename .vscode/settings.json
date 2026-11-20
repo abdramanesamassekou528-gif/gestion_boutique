@@ -1,0 +1,15 @@
+{
+    "editor.formatOnSave": false,
+    "editor.formatOnPaste": false,
+    "files.associations": {
+        "**/templates/**/*.html": "django-html"
+    },
+    "[html]": {
+        "editor.formatOnSave": false,
+        "editor.formatOnPaste": false
+    },
+    "[django-html]": {
+        "editor.formatOnSave": false,
+        "editor.formatOnPaste": false
+    }
+}

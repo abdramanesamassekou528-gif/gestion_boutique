@@ -7,14 +7,14 @@
 <div class="page-header">
     <div>
         <h1 class="page-header__title">Vente {{ sale.number }}</h1>
-        <p class="page-header__subtitle"><span class="badge-status badge-status--draft">Brouillon</span> Rien n'est
-            enregistré dans le stock tant que la vente n'est pas validée.</p>
+        <p class="page-header__subtitle"><span class="badge-status badge-status--draft">Brouillon</span> Rien n'est enregistré dans le stock tant que la vente n'est pas validée.</p>
     </div>
     {% if can_edit %}
     <div class="page-header__actions">
-        <form method="post" action="{% url 'sale-discard' sale.pk %}"
-            onsubmit="return confirm('Abandonner ce brouillon ?');">{% csrf_token %}<button type="submit"
-                class="btn btn-outline-danger">Abandonner</button></form>
+        <form method="post" action="{% url 'sale-discard' sale.pk %}" onsubmit="return confirm('Abandonner ce brouillon ?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Abandonner</button>
+        </form>
     </div>
     {% endif %}
 </div>
@@ -36,8 +36,7 @@
     {% if summary %}
     <div class="credit-hint {% if not summary.authorized %}credit-hint--no{% endif %}">
         {% if summary.authorized %}
-        Plafond <strong>{{ summary.limit|xof }}</strong> · déjà dû <strong>{{ summary.outstanding|xof }}</strong> ·
-        encore disponible <strong>{{ summary.available|xof }}</strong>
+        Plafond <strong>{{ summary.limit|xof }}</strong> · déjà dû <strong>{{ summary.outstanding|xof }}</strong> · encore disponible <strong>{{ summary.available|xof }}</strong>
         {% else %}
         Ce client n'est pas autorisé à acheter à crédit. Le gérant doit d'abord l'autoriser.
         {% endif %}
@@ -53,13 +52,11 @@
         <div class="sale-line__head">
             <div>
                 <strong>{{ item.line.product.name }}</strong>
-                <span class="text-secondary small d-block">{{ item.line.product.reference }} · {{ item.price|xof }}
-                    l'unité · {{ item.stock|qty }} en stock</span>
+                <span class="text-secondary small d-block">{{ item.line.product.reference }} · {{ item.price|xof }} l'unité · {{ item.stock|qty }} en stock</span>
             </div>
             <strong class="sale-line__amount">{{ item.amount|xof }}</strong>
         </div>
-        {% if item.short %}<p class="sale-line__warning" role="alert">Stock insuffisant : il n'y en a que {{
-            item.stock|qty }} {{ item.line.product.unit.label|lower }}.</p>{% endif %}
+        {% if item.short %}<p class="sale-line__warning" role="alert">Stock insuffisant : il n'y en a que {{ item.stock|qty }} {{ item.line.product.unit.label|lower }}.</p>{% endif %}
         {% if can_edit %}
         <form method="post" action="{% url 'sale-line-update' item.line.pk %}" class="sale-line__form">
             {% csrf_token %}
@@ -71,15 +68,14 @@
                     inputmode="decimal" class="form-control" autocomplete="off"></div>
             <button type="submit" class="btn btn-outline-primary btn-sm">Mettre à jour</button>
         </form>
-        <form method="post" action="{% url 'sale-line-remove' item.line.pk %}" class="sale-line__remove">{% csrf_token
-            %}<button type="submit" class="btn btn-sm btn-link text-danger">Retirer ce produit</button></form>
-        {% if not can_any_discount %}<p class="small text-secondary mb-0">Remise maximale pour un vendeur : {{
-            seller_limit }} %.</p>{% endif %}
-        {% if item.line.discount_authorized_by %}<p class="small text-success mb-0">Remise autorisée par le gérant.</p>
-        {% endif %}
+        <form method="post" action="{% url 'sale-line-remove' item.line.pk %}" class="sale-line__remove">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link text-danger">Retirer ce produit</button>
+        </form>
+        {% if not can_any_discount %}<p class="small text-secondary mb-0">Remise maximale pour un vendeur : {{ seller_limit }} %.</p>{% endif %}
+        {% if item.line.discount_authorized_by %}<p class="small text-success mb-0">Remise autorisée par le gérant.</p>{% endif %}
         {% else %}
-        <p class="small text-secondary mb-0">Quantité : {{ item.line.quantity|qty }}{% if item.line.discount_percent %}
-            · remise {{ item.line.discount_percent|qty }} %{% endif %}</p>
+        <p class="small text-secondary mb-0">Quantité : {{ item.line.quantity|qty }}{% if item.line.discount_percent %} · remise {{ item.line.discount_percent|qty }} %{% endif %}</p>
         {% endif %}
     </div>
     {% empty %}
@@ -107,8 +103,7 @@
 <div class="receipt-total">
     <span>Total estimé</span><strong>{{ total|xof }}</strong>
 </div>
-<p class="small text-secondary mt-2">Estimation au prix actuel du catalogue. Le vrai total est calculé par le serveur à
-    la validation, puis figé.</p>
+<p class="small text-secondary mt-2">Estimation au prix actuel du catalogue. Le vrai total est calculé par le serveur à la validation, puis figé.</p>
 
 {% if can_validate and items %}
 <form id="validate-form" class="validate-box" novalidate data-api-url="{% url 'api-sale-validate' sale.pk %}"
@@ -125,11 +120,9 @@
     {% endif %}
     <div class="form-actions">
         <button type="submit" id="validate-button" class="btn btn-primary btn-lg">Valider la vente</button>
-        <button type="button" id="validate-new" class="btn btn-outline-secondary btn-lg" hidden>Recommencer la
-            validation</button>
+        <button type="button" id="validate-new" class="btn btn-outline-secondary btn-lg" hidden>Recommencer la validation</button>
     </div>
-    <p class="text-secondary small mt-3">Si la connexion coupe pendant l'envoi, vous pouvez réessayer sans risque : la
-        vente n'est validée et le stock n'est sorti qu'une seule fois.</p>
+    <p class="text-secondary small mt-3">Si la connexion coupe pendant l'envoi, vous pouvez réessayer sans risque : la vente n'est validée et le stock n'est sorti qu'une seule fois.</p>
 </form>
 <script src="{% static 'js/api.js' %}"></script>
 <script src="{% static 'js/sale_validate.js' %}"></script>

@@ -17,15 +17,12 @@
 </div>
 
 <div class="stat-grid">
-    <div class="stat"><span class="stat__label">En stock</span><span class="stat__value">{{ quantity|qty }} <small>{{
-                product.unit.label }}</small></span></div>
+    <div class="stat"><span class="stat__label">En stock</span><span class="stat__value">{{ quantity|qty }} <small>{{ product.unit.label }}</small></span></div>
     {% if show_costs and balance %}
-    <div class="stat"><span class="stat__label">Coût moyen</span><span class="stat__value">{{ balance.avg_cost|cost
-            }}</span></div>
+    <div class="stat"><span class="stat__label">Coût moyen</span><span class="stat__value">{{ balance.avg_cost|cost }}</span></div>
     {% endif %}
     {% if product.min_stock %}
-    <div class="stat"><span class="stat__label">Seuil d'alerte</span><span class="stat__value">{{ product.min_stock|qty
-            }}</span></div>
+    <div class="stat"><span class="stat__label">Seuil d'alerte</span><span class="stat__value">{{ product.min_stock|qty }}</span></div>
     {% endif %}
 </div>
 
@@ -51,12 +48,9 @@
                     class="text-end {% if item.movement.quantity_delta > 0 %}text-success{% else %}text-danger{% endif %} fw-semibold">
                     {% if item.movement.quantity_delta > 0 %}+{% endif %}{{ item.movement.quantity_delta|qty }}</td>
                 <td data-label="Stock après" class="text-end">{{ item.movement.balance_after|qty }}</td>
-                <td data-label="Origine">{% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}{{
-                    item.label }}{% endif %}</td>
-                {% if show_costs %}<td data-label="Coût appliqué" class="text-end">{{
-                    item.movement.unit_cost_applied|cost }}</td>{% endif %}
-                <td data-label="Par">{{ item.movement.created_by.get_full_name|default:item.movement.created_by.username
-                    }}</td>
+                <td data-label="Origine">{% if item.url %}<a href="{{ item.url }}">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</td>
+                {% if show_costs %}<td data-label="Coût appliqué" class="text-end">{{ item.movement.unit_cost_applied|cost }}</td>{% endif %}
+                <td data-label="Par">{{ item.movement.created_by.get_full_name|default:item.movement.created_by.username }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -69,6 +63,5 @@
     <p class="empty-state__text">Ce produit n'a pas encore été reçu.</p>
 </div>
 {% endif %}
-<p class="text-secondary small mt-3">Le journal est immuable : une erreur se corrige par un nouveau mouvement, jamais en
-    effaçant l'ancien.</p>
+<p class="text-secondary small mt-3">Le journal est immuable : une erreur se corrige par un nouveau mouvement, jamais en effaçant l'ancien.</p>
 {% endblock %}

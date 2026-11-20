@@ -1,11 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{% if editing %}Modifier {{ product.name }}{% else %}Nouveau produit{% endif %} · Gestion boutique{%
-endblock %}
+{% block title %}{% if editing %}Modifier {{ product.name }}{% else %}Nouveau produit{% endif %} · Gestion boutique{% endblock %}
 
 {% block content %}
-<a class="back-link"
-    href="{% if editing %}{% url 'catalog-product-detail' product.pk %}{% else %}{% url 'catalog-product-list' %}{% endif %}">←
-    Retour</a>
+<a class="back-link" href="{% if editing %}{% url 'catalog-product-detail' product.pk %}{% else %}{% url 'catalog-product-list' %}{% endif %}">← Retour</a>
 <div class="page-header">
     <div>
         <h1 class="page-header__title">{% if editing %}Modifier le produit{% else %}Nouveau produit{% endif %}</h1>
@@ -30,8 +27,7 @@ endblock %}
         {% include "partials/_form_field.html" with field=field %}
         {% endfor %}
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-lg">{% if editing %}Enregistrer{% else %}Créer le produit{%
-                endif %}</button>
+            <button type="submit" class="btn btn-primary btn-lg">{% if editing %}Enregistrer{% else %}Créer le produit{% endif %}</button>
             <a class="btn btn-outline-secondary btn-lg"
                 href="{% if editing %}{% url 'catalog-product-detail' product.pk %}{% else %}{% url 'catalog-product-list' %}{% endif %}">Annuler</a>
         </div>

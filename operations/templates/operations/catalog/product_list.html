@@ -10,8 +10,7 @@
     </div>
     <div class="page-header__actions">
         <a class="btn btn-outline-secondary" href="{% url 'catalog-unit-list' %}">Unités</a>
-        {% if can_manage %}<a class="btn btn-primary" href="{% url 'catalog-product-create' %}">Nouveau produit</a>{%
-        endif %}
+        {% if can_manage %}<a class="btn btn-primary" href="{% url 'catalog-product-create' %}">Nouveau produit</a>{% endif %}
     </div>
 </div>
 
@@ -19,9 +18,9 @@
     <input type="search" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Nom ou référence"
         aria-label="Rechercher un produit">
     <select name="statut" class="form-select form-select-lg" aria-label="Filtrer par statut">
-        <option value="actifs" {% if statut=="actifs" %} selected{% endif %}>Actifs</option>
-        <option value="inactifs" {% if statut=="inactifs" %} selected{% endif %}>Désactivés</option>
-        <option value="tous" {% if statut=="tous" %} selected{% endif %}>Tous</option>
+        <option value="actifs"{% if statut == "actifs" %} selected{% endif %}>Actifs</option>
+        <option value="inactifs"{% if statut == "inactifs" %} selected{% endif %}>Désactivés</option>
+        <option value="tous"{% if statut == "tous" %} selected{% endif %}>Tous</option>
     </select>
     <button class="btn btn-primary btn-lg" type="submit">Chercher</button>
 </form>
@@ -34,22 +33,19 @@
                 <th>Référence</th>
                 <th>Produit</th>
                 <th>Unité</th>
-                <th class="text-end">Prix</th>{% if show_stock %}<th class="text-end">En stock</th>{% endif %}<th>Statut
-                </th>
+                <th class="text-end">Prix</th>{% if show_stock %}<th class="text-end">En stock</th>{% endif %}<th>Statut</th>
             </tr>
         </thead>
         <tbody>
             {% for row in rows %}
             <tr>
-                <td data-label="Référence"><a class="fw-semibold"
-                        href="{% url 'catalog-product-detail' row.product.pk %}">{{ row.product.reference }}</a></td>
+                <td data-label="Référence"><a class="fw-semibold" href="{% url 'catalog-product-detail' row.product.pk %}">{{ row.product.reference }}</a></td>
                 <td data-label="Produit">{{ row.product.name }}</td>
                 <td data-label="Unité">{{ row.product.unit.label }}</td>
                 <td data-label="Prix" class="text-end">{{ row.product.sale_price|xof }}</td>
                 {% if show_stock %}<td data-label="En stock" class="text-end">{{ row.quantity|qty }}</td>{% endif %}
                 <td data-label="Statut">
-                    {% if row.product.active %}<span class="badge-status badge-status--ok">Actif</span>{% else %}<span
-                        class="badge-status badge-status--off">Désactivé</span>{% endif %}
+                    {% if row.product.active %}<span class="badge-status badge-status--ok">Actif</span>{% else %}<span class="badge-status badge-status--off">Désactivé</span>{% endif %}
                 </td>
             </tr>
             {% endfor %}

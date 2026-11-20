@@ -14,10 +14,8 @@
         <p class="mb-0">Reçu de vente <strong>{{ sale.number }}</strong></p>
         <p class="text-secondary small mb-0">{{ sale.validated_at|date:"d/m/Y à H:i" }}</p>
     </header>
-    <p class="mb-2"><strong>Client :</strong> {% if sale.customer_label %}{{ sale.customer_label }}{% else %}Client de
-        passage{% endif %}</p>
-    <p class="mb-3"><strong>Mode :</strong> {{ sale.get_mode_display }}{% if sale.due_date %} · échéance le {{
-        sale.due_date|date:"d/m/Y" }}{% endif %}</p>
+    <p class="mb-2"><strong>Client :</strong> {% if sale.customer_label %}{{ sale.customer_label }}{% else %}Client de passage{% endif %}</p>
+    <p class="mb-3"><strong>Mode :</strong> {{ sale.get_mode_display }}{% if sale.due_date %} · échéance le {{ sale.due_date|date:"d/m/Y" }}{% endif %}</p>
     <table class="table table-sm receipt-sheet__table">
         <thead>
             <tr>
@@ -30,9 +28,7 @@
         <tbody>
             {% for line in lines %}
             <tr>
-                <td>{{ line.product_label }}{% if line.discount_percent %}<span
-                        class="small text-secondary d-block">remise {{ line.discount_percent|qty }} %</span>{% endif %}
-                </td>
+                <td>{{ line.product_label }}{% if line.discount_percent %}<span class="small text-secondary d-block">remise {{ line.discount_percent|qty }} %</span>{% endif %}</td>
                 <td class="text-end">{{ line.quantity|qty }}</td>
                 <td class="text-end">{{ line.unit_price|xof }}</td>
                 <td class="text-end">{{ line.line_total|xof }}</td>
@@ -46,7 +42,6 @@
             </tr>
         </tfoot>
     </table>
-    <p class="small text-secondary mb-0">Vendeur : {{ sale.validated_by.get_full_name|default:sale.validated_by.username
-        }}. Ce reçu reprend les prix figés à la validation.</p>
+    <p class="small text-secondary mb-0">Vendeur : {{ sale.validated_by.get_full_name|default:sale.validated_by.username }}. Ce reçu reprend les prix figés à la validation.</p>
 </article>
 {% endblock %}

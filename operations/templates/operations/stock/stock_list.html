@@ -17,15 +17,11 @@
 
 <div class="stat-grid">
     {% if show_costs %}
-    <div class="stat"><span class="stat__label">Valeur du stock</span><span class="stat__value">{{ total_value|xof
-            }}</span></div>
+    <div class="stat"><span class="stat__label">Valeur du stock</span><span class="stat__value">{{ total_value|xof }}</span></div>
     {% endif %}
-    <div class="stat"><span class="stat__label">Produits suivis</span><span class="stat__value">{{ count_products
-            }}</span></div>
-    <a class="stat stat--warn" href="?etat=low"><span class="stat__label">Stock bas</span><span class="stat__value">{{
-            count_low }}</span></a>
-    <a class="stat stat--danger" href="?etat=out"><span class="stat__label">Ruptures</span><span class="stat__value">{{
-            count_out }}</span></a>
+    <div class="stat"><span class="stat__label">Produits suivis</span><span class="stat__value">{{ count_products }}</span></div>
+    <a class="stat stat--warn" href="?etat=low"><span class="stat__label">Stock bas</span><span class="stat__value">{{ count_low }}</span></a>
+    <a class="stat stat--danger" href="?etat=out"><span class="stat__label">Ruptures</span><span class="stat__value">{{ count_out }}</span></a>
 </div>
 
 <form method="get" class="search-bar" role="search">
@@ -33,8 +29,8 @@
         aria-label="Rechercher un produit">
     <select name="etat" class="form-select form-select-lg" aria-label="Filtrer par état">
         <option value="">Tous les états</option>
-        <option value="low" {% if etat=="low" %} selected{% endif %}>Stock bas</option>
-        <option value="out" {% if etat=="out" %} selected{% endif %}>Ruptures</option>
+        <option value="low"{% if etat == "low" %} selected{% endif %}>Stock bas</option>
+        <option value="out"{% if etat == "out" %} selected{% endif %}>Ruptures</option>
     </select>
     <button class="btn btn-primary btn-lg" type="submit">Filtrer</button>
 </form>
@@ -56,11 +52,9 @@
                     <a class="fw-semibold" href="{% url 'stock-product' row.product.pk %}">{{ row.product.name }}</a>
                     <span class="text-secondary small d-block">{{ row.product.reference }}</span>
                 </td>
-                <td data-label="Quantité" class="text-end">{{ row.quantity|qty }} <span class="text-secondary">{{
-                        row.product.unit.label }}</span></td>
+                <td data-label="Quantité" class="text-end">{{ row.quantity|qty }} <span class="text-secondary">{{ row.product.unit.label }}</span></td>
                 {% if show_costs %}
-                <td data-label="Coût moyen" class="text-end">{% if row.avg_cost %}{{ row.avg_cost|cost }}{% else %}—{%
-                    endif %}</td>
+                <td data-label="Coût moyen" class="text-end">{% if row.avg_cost %}{{ row.avg_cost|cost }}{% else %}—{% endif %}</td>
                 <td data-label="Valeur" class="text-end">{{ row.value|xof }}</td>
                 {% endif %}
                 <td data-label="État">

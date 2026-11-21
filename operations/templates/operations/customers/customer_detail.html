@@ -9,33 +9,25 @@
         <h1 class="page-header__title">{{ customer.name }}</h1>
         <p class="page-header__subtitle">
             {{ customer.reference }}
-            {% if summary.authorized %}<span class="badge-status badge-status--ok">Crédit autorisé</span>{% else %}<span
-                class="badge-status badge-status--off">Crédit non autorisé</span>{% endif %}
+            {% if summary.authorized %}<span class="badge-status badge-status--ok">Crédit autorisé</span>{% else %}<span class="badge-status badge-status--off">Crédit non autorisé</span>{% endif %}
         </p>
     </div>
-    {% if can_edit %}<div class="page-header__actions"><a class="btn btn-outline-secondary"
-            href="{% url 'customer-edit' customer.pk %}">Modifier</a></div>{% endif %}
+    {% if can_edit %}<div class="page-header__actions"><a class="btn btn-outline-secondary" href="{% url 'customer-edit' customer.pk %}">Modifier</a></div>{% endif %}
 </div>
 
 <div class="stat-grid">
-    <div class="stat"><span class="stat__label">Téléphone</span><span class="stat__value stat__value--small">{{
-            customer.phone|default:"—" }}</span></div>
-    <div class="stat"><span class="stat__label">Quartier</span><span class="stat__value stat__value--small">{{
-            customer.neighborhood|default:"—" }}</span></div>
-    <div class="stat stat--wide"><span class="stat__label">Repère</span><span class="stat__value stat__value--small">{{
-            customer.note|default:"—" }}</span></div>
+    <div class="stat"><span class="stat__label">Téléphone</span><span class="stat__value stat__value--small">{{ customer.phone|default:"—" }}</span></div>
+    <div class="stat"><span class="stat__label">Quartier</span><span class="stat__value stat__value--small">{{ customer.neighborhood|default:"—" }}</span></div>
+    <div class="stat stat--wide"><span class="stat__label">Repère</span><span class="stat__value stat__value--small">{{ customer.note|default:"—" }}</span></div>
 </div>
 
 <section class="card-clean section-card" aria-labelledby="titre-credit">
     <h2 id="titre-credit" class="section-card__title">Crédit</h2>
     {% if summary.authorized %}
     <div class="stat-grid stat-grid--three">
-        <div class="stat"><span class="stat__label">Plafond</span><span class="stat__value">{{ summary.limit|xof
-                }}</span></div>
-        <div class="stat {% if summary.outstanding %}stat--warn{% endif %}"><span class="stat__label">Encours (reste
-                dû)</span><span class="stat__value">{{ summary.outstanding|xof }}</span></div>
-        <div class="stat"><span class="stat__label">Encore disponible</span><span class="stat__value">{{
-                summary.available|xof }}</span></div>
+        <div class="stat"><span class="stat__label">Plafond</span><span class="stat__value">{{ summary.limit|xof }}</span></div>
+        <div class="stat {% if summary.outstanding %}stat--warn{% endif %}"><span class="stat__label">Encours (reste dû)</span><span class="stat__value">{{ summary.outstanding|xof }}</span></div>
+        <div class="stat"><span class="stat__label">Encore disponible</span><span class="stat__value">{{ summary.available|xof }}</span></div>
     </div>
     <div class="progress credit-meter" role="progressbar" aria-label="Part du plafond utilisée"
         aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
@@ -43,8 +35,7 @@
             style="width: {{ percent }}%">{{ percent }} %</div>
     </div>
     {% else %}
-    <p class="text-secondary mb-0">Ce client ne peut pas acheter à crédit tant que le gérant ne l'a pas autorisé et n'a
-        pas fixé son plafond.</p>
+    <p class="text-secondary mb-0">Ce client ne peut pas acheter à crédit tant que le gérant ne l'a pas autorisé et n'a pas fixé son plafond.</p>
     {% endif %}
 
     {% if can_limit and policy_form %}
@@ -52,8 +43,7 @@
         {% csrf_token %}
         <div class="form-check mb-3">
             {{ policy_form.authorized }}
-            <label class="form-check-label" for="{{ policy_form.authorized.id_for_label }}">{{
-                policy_form.authorized.label }}</label>
+            <label class="form-check-label" for="{{ policy_form.authorized.id_for_label }}">{{ policy_form.authorized.label }}</label>
         </div>
         {% include "partials/_form_field.html" with field=policy_form.credit_limit %}
         {% include "partials/_form_field.html" with field=policy_form.note %}
@@ -79,15 +69,11 @@
         <tbody>
             {% for row in sales %}
             <tr>
-                <td data-label="Vente"><a class="fw-semibold" href="{% url 'sale-detail' row.sale.pk %}">{{
-                        row.sale.number }}</a></td>
+                <td data-label="Vente"><a class="fw-semibold" href="{% url 'sale-detail' row.sale.pk %}">{{ row.sale.number }}</a></td>
                 <td data-label="Date">{{ row.sale.validated_at|date:"d/m/Y" }}</td>
-                <td data-label="Mode">{{ row.sale.get_mode_display }}{% if row.sale.due_date %} <span
-                        class="text-secondary small">(échéance {{ row.sale.due_date|date:"d/m/Y" }})</span>{% endif %}
-                </td>
+                <td data-label="Mode">{{ row.sale.get_mode_display }}{% if row.sale.due_date %} <span class="text-secondary small">(échéance {{ row.sale.due_date|date:"d/m/Y" }})</span>{% endif %}</td>
                 <td data-label="Total" class="text-end">{{ row.sale.total|xof }}</td>
-                <td data-label="Reste dû" class="text-end">{% if row.balance %}<strong>{{ row.balance|xof }}</strong>{%
-                    else %}Soldée{% endif %}</td>
+                <td data-label="Reste dû" class="text-end">{% if row.balance %}<strong>{{ row.balance|xof }}</strong>{% else %}Soldée{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>

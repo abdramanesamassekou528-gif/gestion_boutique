@@ -12,12 +12,9 @@
 </div>
 
 <div class="stat-grid stat-grid--three">
-    <div class="stat"><span class="stat__label">Plafond global</span><span class="stat__value">{{
-            settings.global_limit|xof }}</span></div>
-    <div class="stat {% if outstanding %}stat--warn{% endif %}"><span class="stat__label">Encours de la
-            boutique</span><span class="stat__value">{{ outstanding|xof }}</span></div>
-    <div class="stat"><span class="stat__label">Encore disponible</span><span class="stat__value">{{ available|xof
-            }}</span></div>
+    <div class="stat"><span class="stat__label">Plafond global</span><span class="stat__value">{{ settings.global_limit|xof }}</span></div>
+    <div class="stat {% if outstanding %}stat--warn{% endif %}"><span class="stat__label">Encours de la boutique</span><span class="stat__value">{{ outstanding|xof }}</span></div>
+    <div class="stat"><span class="stat__label">Encore disponible</span><span class="stat__value">{{ available|xof }}</span></div>
 </div>
 
 <div class="card-clean form-card">
@@ -30,7 +27,6 @@
         {% include "partials/_form_field.html" with field=form.seller_discount_limit_percent %}
         <button type="submit" class="btn btn-primary btn-lg">Enregistrer</button>
     </form>
-    <p class="small text-secondary mt-3 mb-0">Baisser le plafond n'annule aucune vente déjà faite : il s'applique aux
-        prochaines ventes. Chaque changement est enregistré dans le journal d'audit.</p>
+    <p class="small text-secondary mt-3 mb-0">Baisser le plafond n'annule aucune vente déjà faite : il s'applique aux prochaines ventes. Chaque changement est enregistré dans le journal d'audit.</p>
 </div>
 {% endblock %}

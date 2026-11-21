@@ -19,10 +19,8 @@
 
 <div class="stat-grid">
     <div class="stat"><span class="stat__label">Total</span><span class="stat__value">{{ total|xof }}</span></div>
-    <div class="stat"><span class="stat__label">Bon de livraison</span><span class="stat__value">{{
-            receipt.supplier_reference|default:"—" }}</span></div>
-    <div class="stat"><span class="stat__label">Saisie par</span><span class="stat__value stat__value--small">{{
-            receipt.created_by.get_full_name|default:receipt.created_by.username }}</span></div>
+    <div class="stat"><span class="stat__label">Bon de livraison</span><span class="stat__value">{{ receipt.supplier_reference|default:"—" }}</span></div>
+    <div class="stat"><span class="stat__label">Saisie par</span><span class="stat__value stat__value--small">{{ receipt.created_by.get_full_name|default:receipt.created_by.username }}</span></div>
 </div>
 {% if receipt.note %}<p class="note-box">{{ receipt.note }}</p>{% endif %}
 
@@ -41,13 +39,9 @@
         <tbody>
             {% for line in lines %}
             <tr>
-                <td data-label="Produit"><a class="fw-semibold" href="{% url 'stock-product' line.product_id %}">{{
-                        line.product.name }}</a><span class="text-secondary small d-block">{{ line.product.reference
-                        }}</span></td>
+                <td data-label="Produit"><a class="fw-semibold" href="{% url 'stock-product' line.product_id %}">{{ line.product.name }}</a><span class="text-secondary small d-block">{{ line.product.reference }}</span></td>
                 <td data-label="Quantité reçue" class="text-end">{{ line.quantity|qty }} {{ line.unit.label }}</td>
-                <td data-label="Ajouté au stock" class="text-end">{{ line.base_quantity|qty }}{% if
-                    line.conversion_factor != 1 %} <span class="text-secondary small">(1 {{ line.unit.label }} = {{
-                        line.conversion_factor|qty }})</span>{% endif %}</td>
+                <td data-label="Ajouté au stock" class="text-end">{{ line.base_quantity|qty }}{% if line.conversion_factor != 1 %} <span class="text-secondary small">(1 {{ line.unit.label }} = {{ line.conversion_factor|qty }})</span>{% endif %}</td>
                 <td data-label="Coût" class="text-end">{{ line.unit_cost|cost }}</td>
                 <td data-label="Total" class="text-end">{{ line.line_total|xof }}</td>
                 <td data-label="Stock après" class="text-end">{{ line.movement.balance_after|qty }}</td>

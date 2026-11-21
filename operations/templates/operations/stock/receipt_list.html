@@ -30,8 +30,7 @@
         <tbody>
             {% for row in rows %}
             <tr>
-                <td data-label="N°"><a class="fw-semibold" href="{% url 'stock-receipt-detail' row.receipt.pk %}">{{
-                        row.receipt.number }}</a></td>
+                <td data-label="N°"><a class="fw-semibold" href="{% url 'stock-receipt-detail' row.receipt.pk %}">{{ row.receipt.number }}</a></td>
                 <td data-label="Date">{{ row.receipt.received_at|date:"d/m/Y H:i" }}</td>
                 <td data-label="Fournisseur">{{ row.receipt.supplier.name }}</td>
                 <td data-label="Bon de livraison">{{ row.receipt.supplier_reference|default:"—" }}</td>

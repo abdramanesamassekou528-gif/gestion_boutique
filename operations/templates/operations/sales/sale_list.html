@@ -10,8 +10,10 @@
     </div>
     {% if can_create %}
     <div class="page-header__actions">
-        <form method="post" action="{% url 'sale-new' %}">{% csrf_token %}<button type="submit"
-                class="btn btn-primary">Nouvelle vente</button></form>
+        <form method="post" action="{% url 'sale-new' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Nouvelle vente</button>
+        </form>
     </div>
     {% endif %}
 </div>
@@ -21,8 +23,9 @@
         placeholder="N° de vente ou nom du client" aria-label="Rechercher une vente">
     <select name="statut" class="form-select form-select-lg" aria-label="Filtrer par état">
         <option value="">Tous les états</option>
-        {% for value, label in statuses %}<option value="{{ value }}" {% if statut == value %} selected{% endif %}>{{
-            label }}</option>{% endfor %}
+        {% for value, label in statuses %}
+        <option value="{{ value }}"{% if statut == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
     </select>
     <button class="btn btn-primary btn-lg" type="submit">Filtrer</button>
 </form>
@@ -43,21 +46,45 @@
         <tbody>
             {% for row in rows %}
             <tr>
-                <td data-label="Vente"><a class="fw-semibold" href="{% url 'sale-detail' row.sale.pk %}">{{
-                        row.sale.number }}</a><span class="text-secondary small d-block">{% if row.sale.validated_at
-                        %}{{ row.sale.validated_at|date:"d/m/Y H:i" }}{% else %}créée le {{
-                        row.sale.created_at|date:"d/m/Y H:i" }}{% endif %}</span></td>
-                <td data-label="Client">{% if row.sale.customer_label %}{{ row.sale.customer_label }}{% elif
-                    row.sale.customer %}{{ row.sale.customer.name }}{% else %}<span class="text-secondary">Sans
-                        client</span>{% endif %}</td>
+                <td data-label="Vente">
+                    <a class="fw-semibold" href="{% url 'sale-detail' row.sale.pk %}">{{ row.sale.number }}</a>
+                    <span class="text-secondary small d-block">
+                        {% if row.sale.validated_at %}
+                            {{ row.sale.validated_at|date:"d/m/Y H:i" }}
+                        {% else %}
+                            créée le {{ row.sale.created_at|date:"d/m/Y H:i" }}
+                        {% endif %}
+                    </span>
+                </td>
+                <td data-label="Client">
+                    {% if row.sale.customer_label %}
+                        {{ row.sale.customer_label }}
+                    {% elif row.sale.customer %}
+                        {{ row.sale.customer.name }}
+                    {% else %}
+                        <span class="text-secondary">Sans client</span>
+                    {% endif %}
+                </td>
                 <td data-label="Mode">{{ row.sale.get_mode_display }}</td>
-                <td data-label="État">{% if row.sale.status == "BROUILLON" %}<span
-                        class="badge-status badge-status--draft">Brouillon</span>{% else %}<span
-                        class="badge-status badge-status--ok">{{ row.sale.get_status_display }}</span>{% endif %}</td>
-                <td data-label="Total" class="text-end">{% if row.sale.status == "BROUILLON" %}—{% else %}{{
-                    row.sale.total|xof }}{% endif %}</td>
-                <td data-label="Reste dû" class="text-end">{% if row.balance is None %}—{% elif row.balance %}<strong>{{
-                        row.balance|xof }}</strong>{% else %}Soldée{% endif %}</td>
+                <td data-label="État">
+                    {% if row.sale.status == "BROUILLON" %}
+                        <span class="badge-status badge-status--draft">Brouillon</span>
+                    {% else %}
+                        <span class="badge-status badge-status--ok">{{ row.sale.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td data-label="Total" class="text-end">
+                    {% if row.sale.status == "BROUILLON" %}—{% else %}{{ row.sale.total|xof }}{% endif %}
+                </td>
+                <td data-label="Reste dû" class="text-end">
+                    {% if row.balance is None %}
+                        —
+                    {% elif row.balance %}
+                        <strong>{{ row.balance|xof }}</strong>
+                    {% else %}
+                        Soldée
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
@@ -71,10 +98,19 @@
     <a class="btn btn-outline-secondary" href="{% url 'sale-list' %}">Voir toutes les ventes</a>
     {% else %}
     <h2 class="empty-state__title">Aucune vente pour le moment</h2>
-    <p class="empty-state__text">{% if can_create %}Commencez une vente : choisissez les produits, puis validez.{% else
-        %}Les ventes apparaîtront ici.{% endif %}</p>
-    {% if can_create %}<form method="post" action="{% url 'sale-new' %}">{% csrf_token %}<button type="submit"
-            class="btn btn-primary">Nouvelle vente</button></form>{% endif %}
+    <p class="empty-state__text">
+        {% if can_create %}
+            Commencez une vente : choisissez les produits, puis validez.
+        {% else %}
+            Les ventes apparaîtront ici.
+        {% endif %}
+    </p>
+    {% if can_create %}
+    <form method="post" action="{% url 'sale-new' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Nouvelle vente</button>
+    </form>
+    {% endif %}
     {% endif %}
 </div>
 {% endif %}

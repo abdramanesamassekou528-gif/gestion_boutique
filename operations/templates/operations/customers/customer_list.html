@@ -9,8 +9,7 @@
         <p class="page-header__subtitle">Qui vous doit quoi, et jusqu'à quel montant vous lui faites confiance.</p>
     </div>
     <div class="page-header__actions">
-        {% if can_settings %}<a class="btn btn-outline-secondary" href="{% url 'shop-settings' %}">Plafond de la
-            boutique</a>{% endif %}
+        {% if can_settings %}<a class="btn btn-outline-secondary" href="{% url 'shop-settings' %}">Plafond de la boutique</a>{% endif %}
         {% if can_create %}<a class="btn btn-primary" href="{% url 'customer-create' %}">Nouveau client</a>{% endif %}
     </div>
 </div>
@@ -36,17 +35,22 @@
             {% for row in rows %}
             <tr>
                 <td data-label="Client">
-                    <a class="fw-semibold" href="{% url 'customer-detail' row.customer.pk %}">{{ row.customer.name
-                        }}</a>
-                    <span class="text-secondary small d-block">{{ row.customer.reference }} · {{ row.customer.neighborhood }} · {{ row.customer.note }}</span>
+                    <a class="fw-semibold" href="{% url 'customer-detail' row.customer.pk %}">{{ row.customer.name }}</a>
+                    <span class="text-secondary small d-block">
+                        {{ row.customer.reference }}{% if row.customer.neighborhood %} · {{ row.customer.neighborhood }}{% endif %}{% if row.customer.note %} · {{ row.customer.note }}{% endif %}
+                    </span>
                 </td>
                 <td data-label="Téléphone">{{ row.customer.phone|default:"—" }}</td>
                 <td data-label="Crédit">
-                    {% if row.authorized %}<span class="badge-status badge-status--ok">Plafond {{ row.limit|xof
-                        }}</span>{% else %}<span class="badge-status badge-status--off">Non autorisé</span>{% endif %}
+                    {% if row.authorized %}
+                        <span class="badge-status badge-status--ok">Plafond {{ row.limit|xof }}</span>
+                    {% else %}
+                        <span class="badge-status badge-status--off">Non autorisé</span>
+                    {% endif %}
                 </td>
-                <td data-label="Encours" class="text-end">{% if row.outstanding %}<strong>{{ row.outstanding|xof
-                        }}</strong>{% else %}—{% endif %}</td>
+                <td data-label="Encours" class="text-end">
+                    {% if row.outstanding %}<strong>{{ row.outstanding|xof }}</strong>{% else %}—{% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
@@ -61,8 +65,13 @@
     <a class="btn btn-outline-secondary" href="{% url 'customer-list' %}">Voir tous les clients</a>
     {% else %}
     <h2 class="empty-state__title">Aucun client pour le moment</h2>
-    <p class="empty-state__text">{% if can_create %}Ajoutez vos clients pour pouvoir leur vendre à crédit.{% else %}Les
-        clients seront ajoutés par le vendeur ou le gérant.{% endif %}</p>
+    <p class="empty-state__text">
+        {% if can_create %}
+            Ajoutez vos clients pour pouvoir leur vendre à crédit.
+        {% else %}
+            Les clients seront ajoutés par le vendeur ou le gérant.
+        {% endif %}
+    </p>
     {% if can_create %}<a class="btn btn-primary" href="{% url 'customer-create' %}">Ajouter un client</a>{% endif %}
     {% endif %}
 </div>

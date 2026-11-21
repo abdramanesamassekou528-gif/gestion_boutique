@@ -25,7 +25,8 @@ MODULES = (
         "sales", "Ventes", "Préparer et valider une vente", Action.SALE_CREATE, "sale-list"
     ),
     ModuleTile(
-        "payments", "Encaissements", "Enregistrer un règlement client", Action.PAYMENT_RECORD
+        "payments", "Encaissements", "Enregistrer un règlement client", Action.PAYMENT_RECORD,
+        "payment-list",
     ),
     ModuleTile(
         "customers", "Clients et crédit", "Fiches clients, plafonds, relevés",

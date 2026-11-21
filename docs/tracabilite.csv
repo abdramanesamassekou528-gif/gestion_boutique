@@ -49,3 +49,6 @@ F05-04 affectation proposée : échéances les plus anciennes d'abord (BOU10),#�
 F05-06 affectation manuelle réservée au gérant avec motif et auteur,#à-renseigner,accounts/permissions.py + PaymentAllocation.manual,#à-renseigner,tests/unit/test_bou07_affectation_invalide.py + tests/api/test_api_paiements.py,R-F05-06,
 F05-07 deux règlements simultanés ne dépassent pas le solde,#à-renseigner,operations/services/locking.py,#à-renseigner,tests/postgres/test_paiements_concurrence.py,R-F05-04,
 "F05-08 relevé client explicable, solde = encours",#à-renseigner,operations/services/reporting.py,#à-renseigner,tests/unit/test_bou02_paiements_partiels.py,R-F05-07,
+"F05-09 page Encaissements : saisie en deux temps, répartition proposée avant validation",#à-renseigner,operations/views/payments.py + templates payments,#à-renseigner,tests/parcours/test_encaissements_pages.py,R-F05-09,
+"F05-10 double envoi ou rafraîchissement : un seul règlement, même reçu",#à-renseigner,operations/services/payments.py record_payment_once,#à-renseigner,tests/parcours/test_encaissements_pages.py,R-F05-10,
+"F05-11 pages réservées au caissier et au gérant, objets limités à la boutique",#à-renseigner,accounts/permissions.py,#à-renseigner,tests/parcours/test_encaissements_pages.py,R-F05-11,

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Reçu {{ payment.receipt_number }}{% endblock %}
+
+{% block content %}
+<div class="receipt-actions no-print">
+    <a class="back-link" href="{% url 'payment-list' %}">← Encaissements</a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer</button>
+</div>
+
+<article class="receipt-sheet" aria-label="Reçu de règlement">
+    <header class="receipt-sheet__head">
+        <h1 class="receipt-sheet__shop">{{ request.shop.name }}</h1>
+        <p class="mb-0">Reçu de règlement <strong>{{ payment.receipt_number }}</strong></p>
+        <p class="text-secondary small mb-0">{{ payment.created_at|date:"d/m/Y à H:i" }}</p>
+    </header>
+    <p class="mb-2"><strong>Client :</strong> {% if payment.customer %}{{ payment.customer.name }} ({{ payment.customer.reference }}){% else %}Client de passage{% endif %}</p>
+    <p class="mb-3"><strong>Moyen :</strong> {{ payment.get_method_display }}{% if payment.reference %} · réf. {{ payment.reference }}{% endif %}</p>
+    <table class="table table-sm receipt-sheet__table">
+        <thead>
+            <tr>
+                <th>Vente</th>
+                <th class="text-end">Affecté</th>
+                <th class="text-end">Reste à payer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for allocation in allocations %}
+            <tr>
+                <td>{{ allocation.sale.number }}</td>
+                <td class="text-end">{{ allocation.amount|xof }}</td>
+                <td class="text-end">{{ allocation.sale_balance_after|xof }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th class="text-end">Total reçu</th>
+                <th class="text-end">{{ payment.amount|xof }}</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+    <p class="small text-secondary mb-0">Encaissé par {{ payment.received_by.get_full_name|default:payment.received_by.username }}. Ce reçu reprend le reste à payer figé au moment du règlement.</p>
+</article>
+{% endblock %}

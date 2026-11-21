@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Encaissements · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Encaissements</h1>
+        <p class="page-header__subtitle">Les règlements reçus des clients, chacun avec son reçu.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'payment-new' %}">Nouvel encaissement</a>
+    </div>
+</div>
+
+{% if page %}
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Reçu</th>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Moyen</th>
+                <th class="text-end">Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in page %}
+            <tr>
+                <td data-label="Reçu"><a class="fw-semibold" href="{% url 'payment-detail' payment.pk %}">{{ payment.receipt_number }}</a></td>
+                <td data-label="Date">{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Client">{% if payment.customer %}{{ payment.customer.name }}{% else %}Client de passage{% endif %}</td>
+                <td data-label="Moyen">{{ payment.get_method_display }}</td>
+                <td data-label="Montant" class="text-end"><strong>{{ payment.amount|xof }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page=page querystring=querystring %}
+{% else %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucun encaissement pour le moment</h2>
+    <p class="empty-state__text">Enregistrez un règlement dès qu'un client vous paie.</p>
+    <a class="btn btn-primary" href="{% url 'payment-new' %}">Nouvel encaissement</a>
+</div>
+{% endif %}
+{% endblock %}

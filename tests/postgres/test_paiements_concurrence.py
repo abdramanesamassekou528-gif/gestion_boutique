@@ -7,12 +7,7 @@ import pytest
 from operations.models import Payment, PaymentAllocation
 from operations.services import credit
 from tests.concurrency import run_parallel
-from tests.factories_paiements import (
-    boutique,
-    encaisser,
-    encaisser_une_fois,
-    vente_credit,
-)
+from tests.factories_paiements import boutique, encaisser, encaisser_une_fois, vente_credit
 
 pytestmark = pytest.mark.django_db(transaction=True)
 

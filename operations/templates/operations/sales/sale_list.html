@@ -21,7 +21,7 @@
         placeholder="N° de vente ou nom du client" aria-label="Rechercher une vente">
     <select name="statut" class="form-select form-select-lg" aria-label="Filtrer par état">
         <option value="">Tous les états</option>
-        {% for value, label in statuses %}<option value="{{ value }}" {% if statut==value %} selected{% endif %}>{{
+        {% for value, label in statuses %}<option value="{{ value }}" {% if statut == value %} selected{% endif %}>{{
             label }}</option>{% endfor %}
     </select>
     <button class="btn btn-primary btn-lg" type="submit">Filtrer</button>

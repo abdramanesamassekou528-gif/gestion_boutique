@@ -38,9 +38,7 @@
                 <td data-label="Client">
                     <a class="fw-semibold" href="{% url 'customer-detail' row.customer.pk %}">{{ row.customer.name
                         }}</a>
-                    <span class="text-secondary small d-block">{{ row.customer.reference }}{% if
-                        row.customer.neighborhood %} · {{ row.customer.neighborhood }}{% endif %}{% if row.customer.note
-                        %} · {{ row.customer.note }}{% endif %}</span>
+                    <span class="text-secondary small d-block">{{ row.customer.reference }} · {{ row.customer.neighborhood }} · {{ row.customer.note }}</span>
                 </td>
                 <td data-label="Téléphone">{{ row.customer.phone|default:"—" }}</td>
                 <td data-label="Crédit">

@@ -122,3 +122,7 @@ une vente à crédit validée de 30 000 XOF (3 jeans à 10 000).
 | R-F05-05 | Gérant | Affecter à la main 20 000 sur une vente dont le reste est 15 000 (BOU07) | Refus ; aucune affectation écrite ; rien d'enregistré | | |
 | R-F05-06 | Caissier | Tenter une affectation manuelle | Refus : droit réservé au gérant | | |
 | R-F05-07 | Gérant | Consulter le relevé du client | Vente 30 000, règlements, solde 15 000 expliqué ligne par ligne | | |
+| R-F05-08 | Caissier | Ouvrir la page d'accueil | La tuile « Encaissements » est un lien (plus de « Bientôt disponible ») | | |
+| R-F05-09 | Caissier | Nouvel encaissement : choisir un client, saisir 25 000, « Voir la répartition » | Étape 2 : répartition proposée sur les échéances les plus anciennes ; rien n'est encore écrit | | |
+| R-F05-10 | Caissier | Confirmer, puis cliquer deux fois ou rafraîchir | Un seul règlement ; le reçu `REG-…` affiche les ventes et le reste à payer | | |
+| R-F05-11 | Vendeur | Ouvrir `/encaissements/` | Accès refusé (403) | | |

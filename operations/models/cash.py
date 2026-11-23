@@ -57,17 +57,17 @@ class CashSession(ShopOwned):
     )
     opening_amount = models.BigIntegerField("fond de caisse initial (XOF)", default=0)
     expected_closing_amount = models.BigIntegerField(
-        "solde théorique à la clôture (XOF)",
+        "solde théorique global à la clôture (XOF)",
         null=True,
         blank=True,
     )
     counted_closing_amount = models.BigIntegerField(
-        "montant compté à la clôture (XOF)",
+        "montant compté global à la clôture (XOF)",
         null=True,
         blank=True,
     )
     discrepancy_amount = models.BigIntegerField(
-        "écart de caisse (XOF)",
+        "écart global de caisse (XOF)",
         null=True,
         blank=True,
     )
@@ -120,6 +120,43 @@ class CashSession(ShopOwned):
 
     def __str__(self):
         return f"{self.reference} - {self.register.code} ({self.get_status_display()})"
+
+
+class CashSessionCount(ShopOwned):
+    """Détail théorique, compté et écart d'une session de caisse par moyen de paiement."""
+
+    session = models.ForeignKey(
+        CashSession,
+        on_delete=models.PROTECT,
+        related_name="method_counts",
+        verbose_name="session de caisse",
+    )
+    method = models.CharField(
+        "moyen",
+        max_length=10,
+        choices=PaymentMethod.choices,
+    )
+    expected_amount = models.BigIntegerField("solde théorique (XOF)", default=0)
+    counted_amount = models.BigIntegerField("montant compté (XOF)", default=0)
+    discrepancy_amount = models.BigIntegerField("écart (XOF)", default=0)
+
+    class Meta:
+        verbose_name = "comptage de clôture par moyen"
+        verbose_name_plural = "comptages de clôture par moyen"
+        ordering = ["method", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "method"],
+                name="comptage_unique_par_session_et_moyen",
+            ),
+            models.CheckConstraint(
+                condition=Q(counted_amount__gte=0),
+                name="comptage_montant_compte_positif_ou_nul",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.session.reference} - {self.get_method_display()} (écart: {self.discrepancy_amount} XOF)"
 
 
 class CashMovement(ShopOwned):

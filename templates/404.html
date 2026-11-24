@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page introuvable · Gestion boutique{% endblock %}
+{% block content %}
+<div class="status-page">
+    <p class="status-page__code">404</p>
+    <h1 class="h4">Page introuvable</h1>
+    <p class="text-secondary">Cette page n'existe pas, ou elle n'est pas accessible avec votre compte.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Retour à l'accueil</a>
+</div>
+{% endblock %}

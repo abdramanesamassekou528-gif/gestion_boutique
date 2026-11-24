@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}{{ product.name }} · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'catalog-product-list' %}">← Catalogue</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">{{ product.name }}</h1>
+        <p class="page-header__subtitle">
+            {{ product.reference }}
+            {% if product.active %}<span class="badge-status badge-status--ok">Actif</span>{% else %}<span class="badge-status badge-status--off">Désactivé</span>{% endif %}
+        </p>
+    </div>
+    {% if can_manage %}
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'catalog-product-edit' product.pk %}">Modifier</a>
+        <form method="post" action="{% url 'catalog-product-toggle' product.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary">{% if product.active %}Désactiver{% else %}Réactiver{% endif %}</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div class="stat-grid">
+    <div class="stat"><span class="stat__label">Prix de vente</span><span class="stat__value">{{ product.sale_price|xof }}</span></div>
+    <div class="stat"><span class="stat__label">Unité de base</span><span class="stat__value">{{ product.unit.label }}</span></div>
+    {% if show_stock %}
+    <div class="stat">
+        <span class="stat__label">En stock</span>
+        <span class="stat__value">{% if balance %}{{ balance.quantity|qty }}{% else %}0{% endif %} <small>{{ product.unit.label }}</small></span>
+        <a class="stat__link" href="{% url 'stock-product' product.pk %}">Voir l'historique</a>
+    </div>
+    {% if show_costs and balance %}
+    <div class="stat"><span class="stat__label">Coût moyen</span><span class="stat__value">{{ balance.avg_cost|cost }}</span></div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<section class="card-clean section-card" aria-labelledby="titre-conversions">
+    <h2 id="titre-conversions" class="section-card__title">Conversions d'unités</h2>
+    <p class="text-secondary">
+        Pour recevoir en carton et compter en {{ product.unit.label|lower }}, indiquez combien
+        de {{ product.unit.label|lower }} contient une autre unité. Sans conversion, la saisie en carton est refusée.
+    </p>
+    {% if conversions %}
+    <ul class="list-clean">
+        {% for conversion in conversions %}
+        <li>
+            <span><strong>1 {{ conversion.unit.label }}</strong> = {{ conversion.factor|qty }} {{ product.unit.label }}</span>
+            {% if can_manage %}
+            <form method="post" action="{% url 'catalog-conversion-remove' conversion.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-inline">Aucune conversion définie.</p>
+    {% endif %}
+
+    {% if can_manage and conversion_form %}
+    {% if conversion_form.fields.unit.queryset.exists %}
+    <form method="post" action="{% url 'catalog-conversion-add' product.pk %}" class="inline-form">
+        {% csrf_token %}
+        {% include "partials/_form_field.html" with field=conversion_form.unit %}
+        {% include "partials/_form_field.html" with field=conversion_form.factor %}
+        <button type="submit" class="btn btn-primary">Ajouter la conversion</button>
+    </form>
+    {% else %}
+    <p class="text-secondary small mb-0">Pour ajouter une conversion, créez d'abord une autre unité (ex. Carton) dans <a href="{% url 'catalog-unit-list' %}">Unités</a>.</p>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

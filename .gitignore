@@ -1,0 +1,14 @@
+(
+echo __pycache__/
+echo *.py[cod]
+echo .env
+echo .env.*
+echo !.env.example
+echo .pytest_cache/
+echo .coverage
+echo *.sqlite3
+echo media/
+echo staticfiles/
+echo venv/
+echo .venv/
+) > .gitignore

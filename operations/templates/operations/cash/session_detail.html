@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Session {{ session.reference }}{% endblock %}
+
+{% block content %}
+<div class="py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">
+        {{ session.reference }} — {{ session.register.name }} ({{ session.register.code }})
+      </h2>
+      <small class="text-muted">
+        Statut : <strong>{{ session.get_status_display }}</strong>
+        | Ouverte le {{ session.opened_at|date:"d/m/Y H:i" }} par {{ session.opened_by }}
+        {% if session.closed_at %}
+          | Clôturée le {{ session.closed_at|date:"d/m/Y H:i" }} par {{ session.closed_by }}
+        {% endif %}
+      </small>
+    </div>
+    <a href="{% url 'operations:cash_dashboard' %}" class="btn btn-outline-secondary">
+      Retour aux caisses
+    </a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <strong>Soldes théoriques par moyen de paiement</strong>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Moyen</th>
+              <th>Fond initial</th>
+              <th>Entrées</th>
+              <th>Sorties</th>
+              <th>Solde théorique</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for method_code, data in summary.by_method.items %}
+              <tr>
+                <td><strong>{{ method_code }}</strong></td>
+                <td>{{ data.opening }} XOF</td>
+                <td>+{{ data.cash_in }} XOF</td>
+                <td>-{{ data.cash_out }} XOF</td>
+                <td><strong>{{ data.expected }} XOF</strong></td>
+              </tr>
+            {% endfor %}
+            <tr class="table-info">
+              <td colspan="4"><strong>Total théorique global</strong></td>
+              <td><strong>{{ summary.total_expected_amount }} XOF</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% if session.status == "OPEN" %}
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <strong>Enregistrer une entrée / sortie manuelle</strong>
+          </div>
+          <div class="card-body">
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_movement">
+              {{ movement_form.as_p }}
+              <button type="submit" class="btn btn-primary">Enregistrer le mouvement</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card border-danger h-100">
+          <div class="card-header bg-danger text-white">
+            <strong>Clôturer la session</strong>
+          </div>
+          <div class="card-body">
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="close_session">
+              {{ close_form.as_p }}
+              <button type="submit" class="btn btn-danger">Valider la clôture</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card mb-4">
+      <div class="card-header">
+        <strong>Résultat de clôture enregistré</strong>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-3">
+            <thead>
+              <tr>
+                <th>Moyen</th>
+                <th>Théorique</th>
+                <th>Compté</th>
+                <th>Écart</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in method_counts %}
+                <tr>
+                  <td>{{ c.get_method_display }}</td>
+                  <td>{{ c.expected_amount }} XOF</td>
+                  <td>{{ c.counted_amount }} XOF</td>
+                  <td><strong>{{ c.discrepancy_amount }} XOF</strong></td>
+                </tr>
+              {% endfor %}
+              <tr class="table-secondary">
+                <td><strong>Total</strong></td>
+                <td><strong>{{ session.expected_closing_amount }} XOF</strong></td>
+                <td><strong>{{ session.counted_closing_amount }} XOF</strong></td>
+                <td><strong>{{ session.discrepancy_amount }} XOF</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% if session.closing_note %}
+          <p class="mb-0"><strong>Note de clôture :</strong> {{ session.closing_note }}</p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header">
+      <strong>Journal des mouvements de la session</strong>
+    </div>
+    <div class="card-body">
+      {% if movements %}
+        <div class="table-responsive">
+          <table class="table table-sm table-striped align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Date / Heure</th>
+                <th>Type</th>
+                <th>Moyen</th>
+                <th>Montant</th>
+                <th>Motif / Règlement</th>
+                <th>Par</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mv in movements %}
+                <tr>
+                  <td>{{ mv.created_at|date:"d/m/Y H:i" }}</td>
+                  <td>{{ mv.get_kind_display }}</td>
+                  <td>{{ mv.get_method_display }}</td>
+                  <td>{{ mv.amount }} XOF</td>
+                  <td>
+                    {% if mv.payment %}
+                      Règlement #{{ mv.payment.pk }}
+                    {% else %}
+                      {{ mv.reason }}
+                    {% endif %}
+                  </td>
+                  <td>{{ mv.recorded_by }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Aucun mouvement enregistré dans cette session.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion de caisse{% endblock %}
+
+{% block content %}
+<div class="py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-0">Gestion de caisse</h2>
+      {% if shop %}
+        <small class="text-muted">Boutique : {{ shop.name }}</small>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <strong>Ouvrir une nouvelle session de caisse</strong>
+    </div>
+    <div class="card-body">
+      {% if registers %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ open_form.as_p }}
+          <button type="submit" class="btn btn-primary">Ouvrir la session</button>
+        </form>
+      {% else %}
+        <p class="text-muted mb-0">
+          Aucune caisse active configurée pour cette boutique. Créez d'abord une caisse (<code>CashRegister</code>) dans l'administration.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <strong>Sessions actuellement ouvertes</strong>
+    </div>
+    <div class="card-body">
+      {% if open_sessions %}
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Caisse</th>
+                <th>Fond initial</th>
+                <th>Ouverte par</th>
+                <th>Ouverte le</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in open_sessions %}
+                <tr>
+                  <td><strong>{{ s.reference }}</strong></td>
+                  <td>{{ s.register.name }} ({{ s.register.code }})</td>
+                  <td>{{ s.opening_amount }} XOF</td>
+                  <td>{{ s.opened_by }}</td>
+                  <td>{{ s.opened_at|date:"d/m/Y H:i" }}</td>
+                  <td>
+                    <a href="{% url 'operations:cash_session_detail' s.pk %}" class="btn btn-sm btn-success">
+                      Gérer / Clôturer
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Aucune session de caisse ouverte actuellement.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <strong>Dernières sessions clôturées</strong>
+    </div>
+    <div class="card-body">
+      {% if recent_closed %}
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Caisse</th>
+                <th>Théorique</th>
+                <th>Compté</th>
+                <th>Écart</th>
+                <th>Clôturée par</th>
+                <th>Clôturée le</th>
+                <th>Détail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in recent_closed %}
+                <tr>
+                  <td>{{ s.reference }}</td>
+                  <td>{{ s.register.code }}</td>
+                  <td>{{ s.expected_closing_amount }} XOF</td>
+                  <td>{{ s.counted_closing_amount }} XOF</td>
+                  <td><strong>{{ s.discrepancy_amount }} XOF</strong></td>
+                  <td>{{ s.closed_by|default:"-" }}</td>
+                  <td>{{ s.closed_at|date:"d/m/Y H:i" }}</td>
+                  <td>
+                    <a href="{% url 'operations:cash_session_detail' s.pk %}" class="btn btn-sm btn-outline-secondary">
+                      Voir
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Aucune session clôturée pour le moment.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

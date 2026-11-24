@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}{{ receipt.number }} · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'stock-receipt-list' %}">← Réceptions</a>
+{% if just_created %}
+<div class="alert alert-success" role="status">Réception enregistrée. Le stock est à jour.</div>
+{% endif %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Réception {{ receipt.number }}</h1>
+        <p class="page-header__subtitle">{{ receipt.received_at|date:"d/m/Y à H:i" }} · {{ receipt.supplier.name }}</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'stock-receipt-create' %}">Nouvelle réception</a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat"><span class="stat__label">Total</span><span class="stat__value">{{ total|xof }}</span></div>
+    <div class="stat"><span class="stat__label">Bon de livraison</span><span class="stat__value">{{ receipt.supplier_reference|default:"—" }}</span></div>
+    <div class="stat"><span class="stat__label">Saisie par</span><span class="stat__value stat__value--small">{{ receipt.created_by.get_full_name|default:receipt.created_by.username }}</span></div>
+</div>
+{% if receipt.note %}<p class="note-box">{{ receipt.note }}</p>{% endif %}
+
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="text-end">Quantité reçue</th>
+                <th class="text-end">Ajouté au stock</th>
+                <th class="text-end">Coût</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Stock après</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in lines %}
+            <tr>
+                <td data-label="Produit"><a class="fw-semibold" href="{% url 'stock-product' line.product_id %}">{{ line.product.name }}</a><span class="text-secondary small d-block">{{ line.product.reference }}</span></td>
+                <td data-label="Quantité reçue" class="text-end">{{ line.quantity|qty }} {{ line.unit.label }}</td>
+                <td data-label="Ajouté au stock" class="text-end">{{ line.base_quantity|qty }}{% if line.conversion_factor != 1 %} <span class="text-secondary small">(1 {{ line.unit.label }} = {{ line.conversion_factor|qty }})</span>{% endif %}</td>
+                <td data-label="Coût" class="text-end">{{ line.unit_cost|cost }}</td>
+                <td data-label="Total" class="text-end">{{ line.line_total|xof }}</td>
+                <td data-label="Stock après" class="text-end">{{ line.movement.balance_after|qty }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

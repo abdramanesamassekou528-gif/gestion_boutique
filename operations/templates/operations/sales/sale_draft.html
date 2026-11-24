@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static formatting %}
+{% block title %}{{ sale.number }} · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'sale-list' %}">← Ventes</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Vente {{ sale.number }}</h1>
+        <p class="page-header__subtitle"><span class="badge-status badge-status--draft">Brouillon</span> Rien n'est enregistré dans le stock tant que la vente n'est pas validée.</p>
+    </div>
+    {% if can_edit %}
+    <div class="page-header__actions">
+        <form method="post" action="{% url 'sale-discard' sale.pk %}" onsubmit="return confirm('Abandonner ce brouillon ?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Abandonner</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+{% if can_edit %}
+<section class="card-clean section-card" aria-labelledby="titre-entete">
+    <h2 id="titre-entete" class="section-card__title">Client et paiement</h2>
+    <form method="post" action="{% url 'sale-header' sale.pk %}" novalidate>
+        {% csrf_token %}
+        <div class="header-grid">
+            {% include "partials/_form_field.html" with field=header_form.mode %}
+            {% include "partials/_form_field.html" with field=header_form.customer %}
+            {% include "partials/_form_field.html" with field=header_form.due_date %}
+            {% include "partials/_form_field.html" with field=header_form.note %}
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Enregistrer ces informations</button>
+        <a class="btn btn-link" href="{% url 'customer-create' %}">Nouveau client</a>
+    </form>
+    {% if summary %}
+    <div class="credit-hint {% if not summary.authorized %}credit-hint--no{% endif %}">
+        {% if summary.authorized %}
+        Plafond <strong>{{ summary.limit|xof }}</strong> · déjà dû <strong>{{ summary.outstanding|xof }}</strong> · encore disponible <strong>{{ summary.available|xof }}</strong>
+        {% else %}
+        Ce client n'est pas autorisé à acheter à crédit. Le gérant doit d'abord l'autoriser.
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<h2 class="section-title">Produits</h2>
+<div class="line-list">
+    {% for item in items %}
+    <div class="sale-line{% if item.short %} sale-line--short{% endif %}">
+        <div class="sale-line__head">
+            <div>
+                <strong>{{ item.line.product.name }}</strong>
+                <span class="text-secondary small d-block">{{ item.line.product.reference }} · {{ item.price|xof }} l'unité · {{ item.stock|qty }} en stock</span>
+            </div>
+            <strong class="sale-line__amount">{{ item.amount|xof }}</strong>
+        </div>
+        {% if item.short %}<p class="sale-line__warning" role="alert">Stock insuffisant : il n'y en a que {{ item.stock|qty }} {{ item.line.product.unit.label|lower }}.</p>{% endif %}
+        {% if can_edit %}
+        <form method="post" action="{% url 'sale-line-update' item.line.pk %}" class="sale-line__form">
+            {% csrf_token %}
+            <div><label for="q-{{ item.line.pk }}" class="form-label small fw-semibold">Quantité</label><input
+                    id="q-{{ item.line.pk }}" name="quantity" value="{{ item.form.initial.quantity }}"
+                    inputmode="decimal" class="form-control" autocomplete="off"></div>
+            <div><label for="d-{{ item.line.pk }}" class="form-label small fw-semibold">Remise (%)</label><input
+                    id="d-{{ item.line.pk }}" name="discount_percent" value="{{ item.form.initial.discount_percent }}"
+                    inputmode="decimal" class="form-control" autocomplete="off"></div>
+            <button type="submit" class="btn btn-outline-primary btn-sm">Mettre à jour</button>
+        </form>
+        <form method="post" action="{% url 'sale-line-remove' item.line.pk %}" class="sale-line__remove">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link text-danger">Retirer ce produit</button>
+        </form>
+        {% if not can_any_discount %}<p class="small text-secondary mb-0">Remise maximale pour un vendeur : {{ seller_limit }} %.</p>{% endif %}
+        {% if item.line.discount_authorized_by %}<p class="small text-success mb-0">Remise autorisée par le gérant.</p>{% endif %}
+        {% else %}
+        <p class="small text-secondary mb-0">Quantité : {{ item.line.quantity|qty }}{% if item.line.discount_percent %} · remise {{ item.line.discount_percent|qty }} %{% endif %}</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h2 class="empty-state__title">Aucun produit dans cette vente</h2>
+        <p class="empty-state__text">Ajoutez le premier produit ci-dessous.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if can_edit %}
+<section class="card-clean section-card" aria-labelledby="titre-ajout">
+    <h2 id="titre-ajout" class="section-card__title">Ajouter un produit</h2>
+    <form method="post" action="{% url 'sale-line-add' sale.pk %}" novalidate>
+        {% csrf_token %}
+        <div class="add-line-grid">
+            {% include "partials/_form_field.html" with field=add_form.product %}
+            {% include "partials/_form_field.html" with field=add_form.quantity %}
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Ajouter à la vente</button>
+    </form>
+</section>
+{% endif %}
+
+<div class="receipt-total">
+    <span>Total estimé</span><strong>{{ total|xof }}</strong>
+</div>
+<p class="small text-secondary mt-2">Estimation au prix actuel du catalogue. Le vrai total est calculé par le serveur à la validation, puis figé.</p>
+
+{% if can_validate and items %}
+<form id="validate-form" class="validate-box" novalidate data-api-url="{% url 'api-sale-validate' sale.pk %}"
+    data-receipt-url="{% url 'sale-receipt' sale.pk %}" data-detail-url="{% url 'sale-detail' sale.pk %}">
+    {% csrf_token %}
+    <div id="validate-error" class="alert alert-danger" role="alert" hidden tabindex="-1"></div>
+    {% if can_override %}
+    <div id="override-box" class="override-box" hidden>
+        <label for="override-reason" class="form-label fw-semibold">Dérogation de plafond : motif obligatoire</label>
+        <textarea id="override-reason" class="form-control" rows="2" maxlength="255"
+            placeholder="Ex. client fidèle depuis dix ans, paiement garanti"></textarea>
+        <p class="small text-secondary mt-1 mb-0">Votre nom et ce motif seront enregistrés dans le journal d'audit.</p>
+    </div>
+    {% endif %}
+    <div class="form-actions">
+        <button type="submit" id="validate-button" class="btn btn-primary btn-lg">Valider la vente</button>
+        <button type="button" id="validate-new" class="btn btn-outline-secondary btn-lg" hidden>Recommencer la validation</button>
+    </div>
+    <p class="text-secondary small mt-3">Si la connexion coupe pendant l'envoi, vous pouvez réessayer sans risque : la vente n'est validée et le stock n'est sorti qu'une seule fois.</p>
+</form>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/sale_validate.js' %}"></script>
+{% endif %}
+{% endblock %}

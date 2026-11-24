@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Catalogue · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Catalogue</h1>
+        <p class="page-header__subtitle">Vos produits, leurs unités et leurs prix.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-outline-secondary" href="{% url 'catalog-unit-list' %}">Unités</a>
+        {% if can_manage %}<a class="btn btn-primary" href="{% url 'catalog-product-create' %}">Nouveau produit</a>{% endif %}
+    </div>
+</div>
+
+<form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Nom ou référence"
+        aria-label="Rechercher un produit">
+    <select name="statut" class="form-select form-select-lg" aria-label="Filtrer par statut">
+        <option value="actifs"{% if statut == "actifs" %} selected{% endif %}>Actifs</option>
+        <option value="inactifs"{% if statut == "inactifs" %} selected{% endif %}>Désactivés</option>
+        <option value="tous"{% if statut == "tous" %} selected{% endif %}>Tous</option>
+    </select>
+    <button class="btn btn-primary btn-lg" type="submit">Chercher</button>
+</form>
+
+{% if rows %}
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Produit</th>
+                <th>Unité</th>
+                <th class="text-end">Prix</th>{% if show_stock %}<th class="text-end">En stock</th>{% endif %}<th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td data-label="Référence"><a class="fw-semibold" href="{% url 'catalog-product-detail' row.product.pk %}">{{ row.product.reference }}</a></td>
+                <td data-label="Produit">{{ row.product.name }}</td>
+                <td data-label="Unité">{{ row.product.unit.label }}</td>
+                <td data-label="Prix" class="text-end">{{ row.product.sale_price|xof }}</td>
+                {% if show_stock %}<td data-label="En stock" class="text-end">{{ row.quantity|qty }}</td>{% endif %}
+                <td data-label="Statut">
+                    {% if row.product.active %}<span class="badge-status badge-status--ok">Actif</span>{% else %}<span class="badge-status badge-status--off">Désactivé</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page=page querystring=querystring %}
+{% else %}
+<div class="empty-state">
+    {% if q or statut != "actifs" %}
+    <h2 class="empty-state__title">Aucun produit ne correspond</h2>
+    <p class="empty-state__text">Essayez un autre nom, ou changez le filtre.</p>
+    <a class="btn btn-outline-secondary" href="{% url 'catalog-product-list' %}">Voir tous les produits actifs</a>
+    {% elif not units_exist and can_manage %}
+    <h2 class="empty-state__title">Commencez par créer une unité</h2>
+    <p class="empty-state__text">Chaque produit se compte dans une unité : pièce, kilogramme, litre…</p>
+    <a class="btn btn-primary" href="{% url 'catalog-unit-list' %}">Créer mes unités</a>
+    {% elif can_manage %}
+    <h2 class="empty-state__title">Votre catalogue est vide</h2>
+    <p class="empty-state__text">Ajoutez votre premier produit pour pouvoir le recevoir et le vendre.</p>
+    <a class="btn btn-primary" href="{% url 'catalog-product-create' %}">Ajouter un produit</a>
+    {% else %}
+    <h2 class="empty-state__title">Aucun produit pour le moment</h2>
+    <p class="empty-state__text">Le gérant n'a pas encore ajouté de produits.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

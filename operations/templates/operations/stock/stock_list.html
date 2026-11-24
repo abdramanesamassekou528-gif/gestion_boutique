@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Stock · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Stock</h1>
+        <p class="page-header__subtitle">Ce qu'il y a en rayon et en réserve, produit par produit.</p>
+    </div>
+    {% if can_receive %}
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'stock-receipt-create' %}">Nouvelle réception</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="stat-grid">
+    {% if show_costs %}
+    <div class="stat"><span class="stat__label">Valeur du stock</span><span class="stat__value">{{ total_value|xof }}</span></div>
+    {% endif %}
+    <div class="stat"><span class="stat__label">Produits suivis</span><span class="stat__value">{{ count_products }}</span></div>
+    <a class="stat stat--warn" href="?etat=low"><span class="stat__label">Stock bas</span><span class="stat__value">{{ count_low }}</span></a>
+    <a class="stat stat--danger" href="?etat=out"><span class="stat__label">Ruptures</span><span class="stat__value">{{ count_out }}</span></a>
+</div>
+
+<form method="get" class="search-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-lg" placeholder="Nom ou référence"
+        aria-label="Rechercher un produit">
+    <select name="etat" class="form-select form-select-lg" aria-label="Filtrer par état">
+        <option value="">Tous les états</option>
+        <option value="low"{% if etat == "low" %} selected{% endif %}>Stock bas</option>
+        <option value="out"{% if etat == "out" %} selected{% endif %}>Ruptures</option>
+    </select>
+    <button class="btn btn-primary btn-lg" type="submit">Filtrer</button>
+</form>
+
+{% if page.object_list %}
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="text-end">Quantité</th>{% if show_costs %}<th class="text-end">Coût moyen</th>
+                <th class="text-end">Valeur</th>{% endif %}<th>État</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in page %}
+            <tr>
+                <td data-label="Produit">
+                    <a class="fw-semibold" href="{% url 'stock-product' row.product.pk %}">{{ row.product.name }}</a>
+                    <span class="text-secondary small d-block">{{ row.product.reference }}</span>
+                </td>
+                <td data-label="Quantité" class="text-end">{{ row.quantity|qty }} <span class="text-secondary">{{ row.product.unit.label }}</span></td>
+                {% if show_costs %}
+                <td data-label="Coût moyen" class="text-end">{% if row.avg_cost %}{{ row.avg_cost|cost }}{% else %}—{% endif %}</td>
+                <td data-label="Valeur" class="text-end">{{ row.value|xof }}</td>
+                {% endif %}
+                <td data-label="État">
+                    {% if row.status == "out" %}<span class="badge-status badge-status--out">Rupture</span>
+                    {% elif row.status == "low" %}<span class="badge-status badge-status--low">Stock bas</span>
+                    {% else %}<span class="badge-status badge-status--ok">Disponible</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page=page querystring=querystring %}
+{% else %}
+<div class="empty-state">
+    {% if q or etat %}
+    <h2 class="empty-state__title">Aucun produit ne correspond</h2>
+    <a class="btn btn-outline-secondary" href="{% url 'stock-list' %}">Voir tout le stock</a>
+    {% elif count_products == 0 %}
+    <h2 class="empty-state__title">Aucun produit en stock pour le moment</h2>
+    <p class="empty-state__text">Ajoutez des produits au catalogue, puis enregistrez une réception.</p>
+    {% else %}
+    <h2 class="empty-state__title">Rien à signaler</h2>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

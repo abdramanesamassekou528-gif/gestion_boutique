@@ -17,6 +17,8 @@ from operations.models import (
     Product,
     Receipt,
     ReceiptLine,
+    Return,
+    ReturnLine,
     Sale,
     SaleLine,
     ShopCreditSettings,
@@ -33,7 +35,7 @@ MODELS = (
     Shop, Membership, LoginAttempt, Unit, Product, UnitConversion, Supplier, Warehouse,
     Receipt, ReceiptLine, StockBalance, StockMovement, InventoryCount, InventoryLine,
     StockAdjustment, Customer, CreditPolicy, ShopCreditSettings, Sale, SaleLine, CreditOverride,
-    Payment, PaymentAllocation, CreditNote, IdempotencyRecord, AuditLog,
+    Payment, PaymentAllocation, CreditNote, Return, ReturnLine, IdempotencyRecord, AuditLog,
 )
 COMMON = {"id", "shop", "created_at", "updated_at"}
 

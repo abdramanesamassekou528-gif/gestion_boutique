@@ -35,6 +35,12 @@ Option 1.
   à crédit la verrouille avant de lire les encours : deux ventes simultanées sont donc traitées l'une après
   l'autre et le plafond global ne peut pas être dépassé. Les paiements et avoirs ne la verrouillent pas : ils
   ne font que baisser l'encours, une lecture un peu ancienne est seulement plus prudente.
+- **Retours (F06)** : même ordre global, et mêmes principes que les règlements. Ils ne verrouillent ni le crédit
+  ni le client (un avoir ne fait que baisser l'encours) mais **verrouillent la vente** (rang 3), puis, à
+  l'approbation, les **balances de stock des seuls produits en bon état** par identifiant de produit (rang 4).
+  Les quantités déjà retournées ou demandées sont relues **sous le verrou de la vente** : deux demandes
+  simultanées ne peuvent pas dépasser ensemble la quantité vendue, deux approbations du même retour n'ont
+  qu'un effet (la seconde voit « n'est plus en attente »). Un produit endommagé ne touche pas au stock.
 - **Règlements (F05)** : ils suivent l'ordre global. Ils ne verrouillent ni le crédit de la boutique ni
   le client (ils ne font que baisser l'encours) mais **verrouillent la ou les ventes par identifiant**
   (`services/locking.py`) : deux règlements simultanés ne peuvent pas dépasser ensemble le solde (le

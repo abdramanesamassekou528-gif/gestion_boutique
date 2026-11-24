@@ -10,10 +10,11 @@ from django.views.decorators.http import require_POST
 from accounts.permissions import Action, can, require_action
 from operations.exceptions import DomainError
 from operations.forms import AddLineForm, LineUpdateForm, SaleHeaderForm
-from operations.models import Product, Sale, SaleMode, SaleStatus, StockBalance
+from operations.models import Product, Return, Sale, SaleMode, SaleStatus, StockBalance
 from operations.models.customers import normalize_name
 from operations.services import credit
 from operations.services import sales as sale_service
+from operations.services.returns import RETURNABLE_STATUSES
 
 from .helpers import paginate
 
@@ -83,6 +84,15 @@ def sale_detail(request, pk):
             "balance": max(0, sale.total - settled), "settled": settled,
             "settlement": credit.STATUS_LABELS[credit.settlement_status(sale)],
             "overrides": sale.credit_overrides.select_related("authorized_by"),
+            "can_return": (
+                can(request.membership, Action.RETURN_REQUEST)
+                and sale.status in RETURNABLE_STATUSES
+            ),
+            "sale_returns": (
+                Return.objects.filter(sale=sale).order_by("id")
+                if can(request.membership, Action.RETURN_REQUEST) else []
+            ),
+            "refundable": credit.refundable_amount(sale),
         })
 
     can_edit = can(request.membership, Action.SALE_CREATE)

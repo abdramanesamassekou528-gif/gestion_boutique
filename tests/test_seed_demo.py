@@ -45,12 +45,32 @@ def test_seed_demo_cree_clients_ventes_et_inventaire():
     assert len(awa) == 2 and awa[0].phone_digits == awa[1].phone_digits  # deux homonymes
     assert awa[0].pk != awa[1].pk
     assert CreditPolicy.objects.for_shop(bko).filter(authorized=True).count() == 3
-    assert Sale.objects.for_shop(bko).filter(status=SaleStatus.VALIDEE).count() == 5
+    # 5 ventes validées, dont une entièrement retournée (retour endommagé de la démo).
+    assert Sale.objects.for_shop(bko).exclude(status=SaleStatus.BROUILLON).count() == 5
+    assert Sale.objects.for_shop(bko).filter(status=SaleStatus.RETOURNEE).count() == 1
     assert Sale.objects.for_shop(bko).filter(status=SaleStatus.BROUILLON).count() == 1
     # Chaque homonyme a sa propre dette.
     dettes = sorted(credit.outstanding_for_customer(bko, c.pk) for c in awa)
     assert dettes == [7500, 30000]
     assert InventoryCount.objects.for_shop(bko).get().status == InventoryStatus.COUNTED
+    assert reconcile(bko) == []
+
+
+def test_seed_demo_cree_un_retour_endommage_hors_stock_vendable():
+    from operations.models import CreditNote, Return, ReturnStatus, SaleStatus, StockBalance
+    from operations.services.returns import reconcile_returns
+
+    call_command("seed_demo", force=True)
+    bko = Shop.objects.get(code="demo-bko")
+    approuve = Return.objects.for_shop(bko).get(status=ReturnStatus.APPROVED)
+    ligne = approuve.lines.get()
+    assert ligne.condition == "ENDOMMAGE" and ligne.movement is None  # pas remis en stock
+    assert CreditNote.objects.for_shop(bko).get().amount == 7500
+    assert approuve.sale.status == SaleStatus.RETOURNEE
+    assert Return.objects.for_shop(bko).filter(status=ReturnStatus.REQUESTED).count() == 1
+    polo = StockBalance.objects.for_shop(bko).get(product__reference="POL-002")
+    assert str(polo.quantity) == "15.000"  # 20 reçus, 5 vendus : le polo endommagé n'est pas revenu
+    assert reconcile_returns(bko) == []
     assert reconcile(bko) == []
 
 

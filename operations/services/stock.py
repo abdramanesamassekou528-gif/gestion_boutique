@@ -160,6 +160,35 @@ def issue_stock(*, balance, quantity, origin_type, origin_id, user):
     return movement
 
 
+def return_stock(*, balance, quantity, unit_cost, origin_type, origin_id, user):
+    """
+    Entrée en stock d'un produit retourné EN BON ÉTAT, sur une balance DÉJÀ verrouillée (F06).
+
+    Le produit revient au coût figé de sa vente d'origine (`unit_cost`) : c'est ce coût que la sortie
+    avait emporté. Le coût moyen est recalculé comme pour toute entrée (docs/regles-de-calcul.md) ;
+    la sortie d'origine, elle, garde son coût (la marge historique ne change pas).
+    Un produit endommagé ne passe JAMAIS par ici : il ne retourne pas dans le stock vendable.
+    """
+    quantity = q_qty(quantity)
+    if quantity <= 0:
+        raise ValidationFailed("La quantité retournée doit être strictement positive.")
+    new_quantity = q_qty(balance.quantity + quantity)
+    if new_quantity > MAX_QTY:
+        raise ValidationFailed(
+            f"« {balance.product.name} » : la quantité totale en stock serait trop grande."
+        )
+    cost = q_cost(unit_cost)
+    balance.avg_cost = weighted_average_cost(balance.quantity, balance.avg_cost, quantity, cost)
+    balance.quantity = new_quantity
+    movement = StockMovement.objects.create(
+        shop=balance.shop, product=balance.product, warehouse=balance.warehouse,
+        kind=MovementKind.RETOUR, quantity_delta=quantity, unit_cost_applied=cost,
+        balance_after=new_quantity, origin_type=origin_type, origin_id=origin_id, created_by=user,
+    )
+    balance.save(update_fields=["quantity", "avg_cost", "updated_at"])
+    return movement
+
+
 def adjust_stock(*, balance, delta, origin_type, origin_id, user):
     """
     Correction d'inventaire sur une balance DÉJÀ verrouillée. Le coût appliqué est le coût moyen

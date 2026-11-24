@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Retours · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Retours</h1>
+        <p class="page-header__subtitle">Les produits rapportés par les clients, leur état et l'avoir établi.</p>
+    </div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'return-pick' %}">Nouveau retour</a>
+    </div>
+</div>
+
+<form method="get" class="filter-bar mb-3">
+    <label for="filtre-etat" class="form-label fw-semibold me-2">État</label>
+    <select id="filtre-etat" name="etat" class="form-select" onchange="this.form.submit()">
+        <option value="">Tous</option>
+        {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn-outline-secondary mt-2">Filtrer</button></noscript>
+</form>
+
+{% if page %}
+<div class="card-clean">
+    <table class="table table-stack align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Retour</th>
+                <th>Date</th>
+                <th>Vente</th>
+                <th>Motif</th>
+                <th>État</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ret in page %}
+            <tr>
+                <td data-label="Retour"><a class="fw-semibold" href="{% url 'return-detail' ret.pk %}">{{ ret.number }}</a></td>
+                <td data-label="Date">{{ ret.created_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Vente"><a href="{% url 'sale-detail' ret.sale_id %}">{{ ret.sale.number }}</a></td>
+                <td data-label="Motif">{{ ret.reason }}</td>
+                <td data-label="État"><span class="badge-status {% if ret.status == 'APPROUVE' %}badge-status--ok{% elif ret.status == 'REFUSE' %}badge-status--low{% else %}badge-status--info{% endif %}">{{ ret.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" with page=page querystring=querystring %}
+{% else %}
+<div class="empty-state">
+    <h2 class="empty-state__title">Aucun retour pour le moment</h2>
+    <p class="empty-state__text">Enregistrez un retour dès qu'un client rapporte un produit acheté.</p>
+    <a class="btn btn-primary" href="{% url 'return-pick' %}">Nouveau retour</a>
+</div>
+{% endif %}
+{% endblock %}

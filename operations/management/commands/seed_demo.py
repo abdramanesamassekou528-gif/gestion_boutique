@@ -9,7 +9,8 @@ Contenu actuel : 2 boutiques, un utilisateur par rôle, unités, 15 produits (do
 unique, un en rupture et un en stock bas), 2 fournisseurs, des réceptions avec conversion
 carton -> pièce, 4 clients dont DEUX HOMONYMES au même téléphone, plafonds de crédit, des ventes
 au comptant et à crédit (dont une remise autorisée par le gérant), un brouillon, et un inventaire
-compté avec écart en attente d'approbation. Les retours s'ajouteront avec F06.
+compté avec écart en attente d'approbation, et un retour ENDOMMAGÉ approuvé (avoir, sans remise en
+stock vendable) avec un retour en attente du gérant.
 """
 from datetime import timedelta
 
@@ -30,7 +31,7 @@ from operations.models import (
     Supplier,
     Unit,
 )
-from operations.services import catalog, customers, inventory, sales
+from operations.services import catalog, customers, inventory, returns, sales
 from operations.services.stock import ReceiptLineInput, create_supplier, receive_stock
 
 DEMO_PASSWORD = "Demo-Boutique-2026!"
@@ -221,14 +222,29 @@ class Command(BaseCommand):
                 sales.validate_sale(shop=shop, membership=vendeur, sale_id=sale.pk)
             return sale
 
-        vente([("TEE-001", "2"), ("CAS-005", "1")])  # comptant, client de passage
-        vente([("POL-002", "1")], client=fatoumata)  # comptant avec un client sans crédit
+        tee_comptant = vente([("TEE-001", "2"), ("CAS-005", "1")])  # comptant, client de passage
+        polo_comptant = vente([("POL-002", "1")], client=fatoumata)  # comptant, client sans crédit
         vente([("JEA-003", "2")], client=awa_h, credit_days=30)  # 30 000 à crédit
         vente([("JEA-003", "1"), ("POL-002", "3")], client=moussa, credit_days=15,
               remise=("JEA-003", "25"))  # remise de 25 % autorisée par le gérant
         vente([("POL-002", "1")], client=awa_b, credit_days=10)  # l'autre Awa Traoré
         vente([("TEE-001", "1")], valider=False)  # un brouillon en cours
         self.stdout.write("[demo-bko] 4 clients (2 homonymes), 5 ventes validées, 1 brouillon.")
+        self._seed_retours(shop, vendeur, gerant, by_ref, tee_comptant, polo_comptant)
+
+    def _seed_retours(self, shop, vendeur, gerant, by_ref, tee_sale, polo_sale):
+        """Un retour endommagé approuvé (jamais remis en stock vendable) et un retour en attente."""
+        endommage = returns.request_return(
+            shop=shop, membership=vendeur, sale_id=polo_sale.pk, reason="Couture défaite à l'achat",
+            lines=[{"product_id": by_ref["POL-002"].pk, "quantity": "1",
+                    "condition": "ENDOMMAGE"}],
+        )
+        returns.approve_return(shop=shop, membership=gerant, return_id=endommage.pk)
+        returns.request_return(
+            shop=shop, membership=vendeur, sale_id=tee_sale.pk, reason="Taille inadaptée",
+            lines=[{"product_id": by_ref["TEE-001"].pk, "quantity": "1", "condition": "BON"}],
+        )
+        self.stdout.write("[demo-bko] 1 retour endommagé approuvé, 1 retour en attente.")
 
     def _seed_inventaire(self, shop, users):
         if InventoryCount.objects.for_shop(shop).exists():

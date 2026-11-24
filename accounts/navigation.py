@@ -51,7 +51,10 @@ MODULES = (
         "settings", "Paramètres de la boutique", "Plafond de crédit et remises",
         Action.CREDIT_SET_GLOBAL_LIMIT, "shop-settings",
     ),
-    ModuleTile("returns", "Retours", "Retours de marchandise et avoirs", Action.RETURN_REQUEST),
+    ModuleTile(
+        "returns", "Retours", "Retours de marchandise et avoirs", Action.RETURN_REQUEST,
+        "return-list",
+    ),
     ModuleTile("cash", "Caisse", "Ouverture, clôture et écarts", Action.CASH_OPEN),
     ModuleTile("exports", "Exports", "Exporter les données", Action.EXPORT_RUN),
 )

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Retour {{ data.number }}{% endblock %}
+
+{% block content %}
+<div class="receipt-actions no-print">
+    <a class="back-link" href="{% url 'return-list' %}">← Retours</a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer</button>
+</div>
+
+<article class="receipt-sheet" aria-label="Bon de retour">
+    <header class="receipt-sheet__head">
+        <h1 class="receipt-sheet__shop">{{ request.shop.name }}</h1>
+        <p class="mb-0">Bon de retour <strong>{{ data.number }}</strong>
+            <span class="badge-status {% if data.status == 'APPROUVE' %}badge-status--ok{% elif data.status == 'REFUSE' %}badge-status--low{% else %}badge-status--info{% endif %}">{{ ret.get_status_display }}</span></p>
+        <p class="text-secondary small mb-0">{{ ret.created_at|date:"d/m/Y à H:i" }}</p>
+    </header>
+    <p class="mb-2"><strong>Vente :</strong> <a href="{% url 'sale-detail' ret.sale_id %}">{{ data.sale.number }}</a></p>
+    <p class="mb-3"><strong>Motif :</strong> {{ data.reason }}</p>
+    <table class="table table-sm receipt-sheet__table">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th class="text-end">Quantité</th>
+                <th>État</th>
+                <th class="text-end">Avoir</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in data.lines %}
+            <tr>
+                <td>{{ line.label }}</td>
+                <td class="text-end">{{ line.quantity|qty }} {{ line.unit }}</td>
+                <td>{% if line.condition == 'BON' %}Bon état{% if line.restocked %} · remis en stock{% endif %}{% else %}Endommagé · non remis en stock{% endif %}</td>
+                <td class="text-end">{% if line.credit_amount is None %}—{% else %}{{ line.credit_amount|xof }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        {% if data.credit_note %}
+        <tfoot>
+            <tr>
+                <th colspan="3" class="text-end">Avoir {{ data.credit_note.number }}</th>
+                <th class="text-end">{{ data.credit_note.amount|xof }}</th>
+            </tr>
+        </tfoot>
+        {% endif %}
+    </table>
+
+    {% if ret.status == 'APPROUVE' %}
+    <p class="mb-1"><strong>Reste à payer sur la vente :</strong> {{ data.sale.balance|xof }}</p>
+    {% if data.sale.refundable %}
+    <p class="mb-1"><strong>À rendre au client :</strong> {{ data.sale.refundable|xof }}</p>
+    <p class="small text-secondary">Un avoir ne déclenche aucun remboursement : cette somme attend une sortie d'argent distincte.</p>
+    {% endif %}
+    <p class="small text-secondary mb-0">Approuvé par {{ data.decided_by }} le {{ ret.decided_at|date:"d/m/Y à H:i" }}. L'avoir ne change plus : il reprend le prix et la remise de la vente.</p>
+    {% elif ret.status == 'REFUSE' %}
+    <p class="mb-1"><strong>Motif du refus :</strong> {{ data.decision_reason }}</p>
+    <p class="small text-secondary mb-0">Refusé par {{ data.decided_by }} le {{ ret.decided_at|date:"d/m/Y à H:i" }}. Aucun stock ni avoir n'a été écrit.</p>
+    {% else %}
+    <p class="small text-secondary mb-0">Demandé par {{ data.requested_by }}. En attente de la décision du gérant : ni stock ni avoir tant que le retour n'est pas approuvé.</p>
+    {% endif %}
+</article>
+
+{% if can_decide %}
+<section class="card-clean form-card no-print mt-3" aria-labelledby="titre-decision">
+    <h2 id="titre-decision" class="h5">Décision du gérant</h2>
+    <form method="post" action="{% url 'return-approve' ret.pk %}" class="mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="idempotency_key" value="{{ key }}">
+        <button type="submit" class="btn btn-primary btn-lg">Approuver le retour et établir l'avoir</button>
+    </form>
+    <form method="post" action="{% url 'return-reject' ret.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="idempotency_key" value="{{ key }}r">
+        <label for="motif-refus" class="form-label fw-semibold">Motif du refus</label>
+        <input id="motif-refus" name="reason" class="form-control form-control-lg mb-2" maxlength="255" required>
+        <button type="submit" class="btn btn-outline-danger btn-lg">Refuser le retour</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -381,9 +381,50 @@ Contraintes :
 | `amount` | BigIntegerField | oui | — |
 | `reason` | CharField(255) | oui | — |
 | `created_by` | ForeignKey | oui | → auth.User (PROTECT) |
+| `source_return` | OneToOneField | non | → operations.Return (PROTECT) |
 
 Contraintes :
 - contrôle de validité — `avoir_montant_positif`
+
+### operations.Return — retour
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | Détails |
+| --- | --- | --- | --- |
+| `sale` | ForeignKey | oui | → operations.Sale (PROTECT) |
+| `status` | CharField(10) | non | valeurs : DEMANDE, APPROUVE, REFUSE ; défaut : DEMANDE |
+| `reason` | CharField(255) | oui | — |
+| `requested_by` | ForeignKey | oui | → auth.User (PROTECT) |
+| `decided_by` | ForeignKey | non | → auth.User (PROTECT) |
+| `decided_at` | DateTimeField | non | — |
+| `decision_reason` | CharField(255) | oui | — |
+| `version` | PositiveIntegerField | non | défaut : 1 |
+
+Contraintes :
+- contrôle de validité — `retour_etat_valide`
+- contrôle de validité — `retour_decision_tracee`
+- contrôle de validité — `retour_refus_motive`
+
+### operations.ReturnLine — ligne de retour
+
+*Porte aussi : `shop`, `created_at`, `updated_at`.*
+
+| Champ | Type | Obligatoire | Détails |
+| --- | --- | --- | --- |
+| `return_request` | ForeignKey | oui | → operations.Return (PROTECT) |
+| `sale_line` | ForeignKey | oui | → operations.SaleLine (PROTECT) |
+| `quantity` | DecimalField(14,3) | oui | — |
+| `condition` | CharField(10) | oui | valeurs : BON, ENDOMMAGE |
+| `credit_amount` | BigIntegerField | non | — |
+| `movement` | OneToOneField | non | → operations.StockMovement (PROTECT) |
+
+Contraintes :
+- unicité (return_request, sale_line) — `une_ligne_de_retour_par_ligne_vendue`
+- contrôle de validité — `ligne_retour_quantite_positive`
+- contrôle de validité — `ligne_retour_etat_valide`
+- contrôle de validité — `ligne_retour_avoir_positif`
+- contrôle de validité — `ligne_retour_endommage_hors_stock`
 
 ### operations.IdempotencyRecord — enregistrement d'idempotence
 

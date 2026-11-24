@@ -126,3 +126,27 @@ une vente à crédit validée de 30 000 XOF (3 jeans à 10 000).
 | R-F05-09 | Caissier | Nouvel encaissement : choisir un client, saisir 25 000, « Voir la répartition » | Étape 2 : répartition proposée sur les échéances les plus anciennes ; rien n'est encore écrit | | |
 | R-F05-10 | Caissier | Confirmer, puis cliquer deux fois ou rafraîchir | Un seul règlement ; le reçu `REG-…` affiche les ventes et le reste à payer | | |
 | R-F05-11 | Vendeur | Ouvrir `/encaissements/` | Accès refusé (403) | | |
+
+## F06 : retourner et rapprocher
+
+Données de départ : boutique « bko-centre », un vendeur, un gérant, un caissier, un client « Awa Traoré »
+autorisé à crédit ; une vente de 2 jeans à 10 000 au comptant (V1) et une vente à crédit de 30 000 composée
+d'une chemise à 8 000, d'un jean à 10 000 et d'un coffret à 12 000, avec 15 000 déjà encaissés (V2).
+
+| N° | Acteur | Étapes | Résultat attendu | Résultat observé | Version |
+|---|---|---|---|---|---|
+| R-F06-01 | Vendeur | Sur V1, retourner 1 jean « bon état », puis le gérant approuve (BOU04) | Retour `RET-…` approuvé ; stock du jean +1 ; avoir `AV-…` de 10 000 ; V1 « Partiellement retournée » | | |
+| R-F06-02 | Vendeur | Sur V1, demander le retour de 2 jeans (il n'en reste qu'1) (BOU04) | Refus « 1 au plus peuvent encore être retournés » ; aucun retour, stock et avoir inchangés | | |
+| R-F06-03 | Vendeur | Sur V1, demander le retour du dernier jean, puis le gérant approuve | V1 « Retournée » ; elle n'apparaît plus dans le choix des ventes retournables | | |
+| R-F06-04 | Vendeur | Sur V2, retourner la chemise « bon état », le gérant approuve (BOU05) | Avoir de 8 000 ; reste à payer 7 000 ; aucun règlement ni remboursement créé | | |
+| R-F06-05 | Vendeur | Retourner un produit « endommagé », le gérant approuve | Avoir établi, mais **le stock du produit ne change pas** et l'historique n'affiche aucun mouvement « retour » | | |
+| R-F06-06 | Vendeur | Demander un retour, ne pas l'approuver | Retour « Demandé » : ni stock ni avoir ; la quantité est déjà réservée (une nouvelle demande est refusée) | | |
+| R-F06-07 | Gérant | Refuser une demande sans motif, puis avec un motif | Sans motif : refusé ; avec : retour « Refusé », quantité libérée, aucun stock ni avoir | | |
+| R-F06-08 | Gérant | Demander avec « Approuver tout de suite » | Retour directement « Approuvé » (stock et avoir écrits) | | |
+| R-F06-09 | Vendeur | Tenter d'approuver ou de refuser un retour (page ou API) | Accès refusé (403) ; le retour reste « Demandé » | | |
+| R-F06-10 | Caissier | Ouvrir `/retours/` | Accès refusé (403) ; la tuile « Retours » n'est pas affichée | | |
+| R-F06-11 | Vendeur | Valider le formulaire de retour deux fois (double clic) | Un seul retour, un seul bon | | |
+| R-F06-12 | Gérant | Consulter le relevé d'Awa après l'avoir | Ligne « Avoir … Retour RET-… », solde expliqué ligne par ligne | | |
+| R-F06-13 | Gérant | Ouvrir le bon de retour et cliquer sur « Imprimer » | Bon avec état de chaque produit, avoir, reste à payer ; boutons de décision absents à l'impression | | |
+| R-F06-14 | Administrateur | Lancer `python manage.py check_returns` | « retours cohérents » pour chaque boutique | | |
+| R-F06-15 | Gérant | Retourner un produit pour une vente déjà entièrement payée | Reste à payer 0 ; « À rendre au client » affiché ; aucun remboursement automatique | | |

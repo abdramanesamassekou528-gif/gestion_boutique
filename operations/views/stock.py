@@ -65,6 +65,10 @@ def stock_product(request, pk):
             label = f"Réception REC-{movement.origin_id:06d}"
             if can_receive:
                 url = reverse("stock-receipt-detail", args=[movement.origin_id])
+        elif movement.origin_type == MovementOrigin.RETURN:
+            label = f"Retour RET-{movement.origin_id:06d}"
+            if can(request.membership, Action.RETURN_REQUEST):
+                url = reverse("return-detail", args=[movement.origin_id])
         items.append({"movement": movement, "label": label, "url": url})
     return render(request, "operations/stock/stock_product.html", {
         "product": product, "balance": balance, "quantity": quantity, "items": items,

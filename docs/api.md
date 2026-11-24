@@ -155,7 +155,7 @@ Réponse 200 (rejouée : 200 aussi, avec `Idempotent-Replayed: true`) :
 | 422 | `VALIDATION_ERROR` | Vente vide, total nul, client ou échéance manquants, produit désactivé, motif de dérogation trop court |
 | 400, 405 | | JSON illisible, méthode non prévue |
 
-*(La route `POST /api/sales/{id}/returns` sera documentée avec F06.)*
+*(Les retours de cette vente sont décrits plus bas : `POST /api/sales/{id}/returns`, F06.)*
 
 ## POST /api/payments
 
@@ -211,3 +211,64 @@ Affectation **proposée avant validation**, sans aucune écriture. Même ordre q
 Relevé d'un client (droit `statement.view`) : `{"customer", "lines", "balance", "outstanding"}`.
 Chaque ligne : `date`, `type` (`SALE`, `PAYMENT`, `CREDIT_NOTE`), `reference`, `label`, `debit`,
 `credit`, `balance` (solde courant). 404 si le client n'est pas de la boutique.
+
+## Retours et avoirs (F06)
+
+| Route | Droit | Rôle de la route |
+|---|---|---|
+| `GET /api/sales/{id}/returns` | `return.request` | Quantités vendues, retournées, en attente et **encore retournables**, plus les retours de la vente |
+| `POST /api/sales/{id}/returns` | `return.request` | Demander un retour (`Idempotency-Key` obligatoire) |
+| `GET /api/returns/{id}` | `return.request` | Le bon de retour |
+| `POST /api/returns/{id}/approve` | `return.approve` | Approuver : entrée en stock, avoir, état de la vente (`Idempotency-Key` obligatoire) |
+| `POST /api/returns/{id}/reject` | `return.approve` | Refuser, avec un motif (`Idempotency-Key` obligatoire) |
+
+```
+POST /api/sales/41/returns
+Idempotency-Key: 9df2-demo-retour-0001
+{"reason": "Taille inadaptée",
+ "lines": [{"product_id": 12, "quantity": "1", "condition": "BON"}]}
+```
+
+| Champ | Obligatoire | Détail |
+|---|---|---|
+| `reason` | oui | Motif du retour, 3 à 255 caractères |
+| `lines[].product_id` | oui | Un produit **de la vente** (une ligne par produit, pas de doublon) |
+| `lines[].quantity` | oui | Chaîne décimale > 0, respecte l'unité du produit (entier pour une pièce) ; jamais un nombre flottant |
+| `lines[].condition` | oui | `BON` (le produit retourne dans le stock vendable) ou `ENDOMMAGE` (il n'y retourne **pas**) |
+| `approve` | non | `true` : demander **et** approuver d'un coup. Réservé à `return.approve` (gérant) : un autre rôle reçoit **403**, jamais un champ ignoré |
+
+**Deux temps.** La demande (`DEMANDE`) réserve la quantité mais n'écrit ni stock ni avoir. L'approbation
+(`APPROUVE`) écrit, dans une seule transaction : une entrée de stock `RETOUR` par produit en bon état (au
+coût figé de la vente), l'avoir `AV-…` et l'état de la vente (`PARTIELLEMENT_RETOURNEE` ou `RETOURNEE`). Un
+refus (`REFUSE`) libère la quantité réservée.
+
+Réponse **201** (rejouée : 201 aussi, avec `Idempotent-Replayed: true`) :
+
+```json
+{
+  "id": 3, "number": "RET-000003", "status": "APPROUVE", "reason": "Taille inadaptée",
+  "sale": {"id": 41, "number": "VTE-000041", "balance": 20000, "refundable": 0},
+  "requested_by": "Vendeur", "requested_at": "2026-11-22T09:12:00+00:00",
+  "decided_by": "Gerant", "decided_at": "2026-11-22T09:14:00+00:00", "decision_reason": "",
+  "lines": [{"product_id": 12, "label": "Jean (JEA-003)", "unit": "Pièce", "quantity": "1",
+             "condition": "BON", "credit_amount": 10000, "restocked": true}],
+  "credit_note": {"id": 2, "number": "AV-000002", "amount": 10000}
+}
+```
+
+`sale.balance` est le reste à payer après avoir ; `sale.refundable` ce que la boutique doit encore **rendre**
+au client (avoir au-delà de ce qu'il devait). **Un avoir ne déclenche aucun remboursement** : c'est une sortie
+d'argent distincte, rattachée à la caisse avec F07.
+
+| Statut | `code` | Cas |
+|---|---|---|
+| 200 / 201 | | Retour demandé, décidé (ou résultat rejoué) |
+| 403 | `FORBIDDEN` | Rôle sans `return.request` ; `approve` ou décision sans `return.approve` |
+| 404 | `NOT_FOUND` | Vente ou retour inexistant ou d'une autre boutique |
+| 409 | `RETURN_EXCEEDS_SOLD` | Au-dessus de ce qui reste retournable (BOU04). `details` : `product_id`, `sold`, `already_returned`, `returnable`, `requested` |
+| 409 | `SALE_NOT_RETURNABLE` | Vente non validée ou déjà entièrement retournée |
+| 409 | `RETURN_NOT_PENDING` | Retour déjà approuvé ou refusé |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | Même clé, contenu ou auteur différent |
+| 422 | `VALIDATION_ERROR` | Lignes vides ou en double, état absent ou inconnu, quantité nulle, négative ou décimale pour une pièce, motif absent, clé absente |
+
+Aucune écriture partielle : en cas de refus, ni retour, ni mouvement de stock, ni avoir n'existent.

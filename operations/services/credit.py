@@ -91,6 +91,15 @@ def sale_balance(sale):
     return max(0, sale.total - settled_amount(sale))
 
 
+def refundable_amount(sale):
+    """
+    Ce que la boutique doit encore RENDRE au client pour cette vente : règlements affectés + avoirs
+    au-delà du total de la vente. Un avoir n'est jamais remboursé automatiquement : ce montant
+    attend une sortie d'argent distincte (docs/regles-de-calcul.md, retours).
+    """
+    return max(0, settled_amount(sale) - sale.total)
+
+
 def settlement_status(sale):
     settled = settled_amount(sale)
     if sale.total - settled <= 0:

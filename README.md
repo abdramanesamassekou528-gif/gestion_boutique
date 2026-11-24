@@ -87,6 +87,8 @@ python manage.py check_stock
 
 Compare chaque balance au journal des mouvements (voir `docs/exploitation/guide-exploitation.md`).
 
+Pour les retours (F06) : `python manage.py check_returns` rapproche retours, stock, avoirs et état des ventes.
+
 La matrice des droits est dans `docs/matrice-droits.md` ; elle est générée par
 `python manage.py print_permission_matrix`.
 

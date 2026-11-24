@@ -123,6 +123,30 @@ caissier qui encaisse) mais n'entre jamais dans l'encours.
 **Reçu stable** : chaque affectation garde le reste à payer de la vente **après** elle
 (`sale_balance_after`) ; le reçu ne change pas si un prix ou un solde est recalculé plus tard.
 
+**Retours et avoirs (F06)** :
+
+- *Quantité retournable* d'une ligne = vendu − retourné (approuvé) − demandé (en attente). Une demande en
+  attente **réserve** déjà sa quantité ; un refus la libère. Exemple (BOU04) : 2 vendus, 1 retourné → un
+  nouveau retour de 2 est refusé (« 1 au plus »), un retour de 1 est accepté.
+- *Avoir d'une ligne* = part(déjà retourné + retourné) − part(déjà retourné), où part(*q*) = total de la ligne
+  × *q* / quantité vendue, arrondie au XOF (demi vers le haut). Le **prix, la remise et le total de la ligne
+  sont ceux figés à la vente** : un changement de prix ultérieur ne change pas l'avoir. Le cumul garantit que
+  trois retours d'une unité sur 10 001 XOF donnent 3 334 + 3 333 + 3 334 = 10 001. Une ligne offerte (remise de
+  100 %) retourne en stock **sans avoir** (pas d'avoir de 0 XOF).
+- *Un avoir diminue la créance*, il ne rembourse jamais. Exemple (BOU05) : vente de 30 000, 15 000 encaissés,
+  avoir de 8 000 → reste 7 000, aucun règlement ni sortie d'argent créés. Si l'avoir dépasse ce qui reste
+  dû, le surplus est « à rendre au client » (`max(0, règlements + avoirs − total)`) ; il attend une sortie
+  d'argent distincte (F07).
+- *État du produit* : `BON` → entrée de stock `RETOUR` ; `ENDOMMAGE` → **aucune** entrée (critère de réception
+  de F06 : un retour endommagé ne remet pas le produit en stock vendable). Dans les deux cas le client est crédité :
+  c'est le gérant qui, en approuvant ou refusant, juge du retour.
+- *Coût du stock* : un produit en bon état revient **au coût figé de sa vente** ; le coût moyen est recalculé
+  comme pour toute entrée. Exemple : 10 à 1 000, vente de 4, 10 à 1 200 → 1 125 ; retour de 2 →
+  (16 × 1 125 + 2 × 1 000) / 18 = **1 111,1111**. La sortie d'origine garde son coût (la marge historique
+  ne change pas). Un retour endommagé ne change pas le coût moyen.
+- *État de la vente* : `PARTIELLEMENT_RETOURNEE` dès qu'une quantité est approuvée, `RETOURNEE` quand chaque
+  ligne l'est ; une vente entièrement retournée n'est plus à régler (`SALE_NOT_PAYABLE`).
+
 **Relevé client** : suite chronologique des ventes à crédit (débit), règlements affectés et avoirs
 (crédit), avec solde courant. Exemple (BOU02) : vente 30 000, règlements 10 000 puis 5 000 → solde 15 000.
 

@@ -13,7 +13,10 @@
             <span class="badge-status {% if balance == 0 %}badge-status--ok{% else %}badge-status--low{% endif %}">{{ settlement }}</span>
         </p>
     </div>
-    <div class="page-header__actions"><a class="btn btn-primary" href="{% url 'sale-receipt' sale.pk %}">Voir le reçu</a></div>
+    <div class="page-header__actions">
+        <a class="btn btn-primary" href="{% url 'sale-receipt' sale.pk %}">Voir le reçu</a>
+        {% if can_return %}<a class="btn btn-outline-secondary" href="{% url 'return-new' sale.pk %}">Retourner des produits</a>{% endif %}
+    </div>
 </div>
 
 <div class="stat-grid">
@@ -48,6 +51,26 @@
     </table>
 </div>
 <p class="text-secondary small mt-2">Validée le {{ sale.validated_at|date:"d/m/Y à H:i" }}. Prix, remises et libellés sont figés : un changement de prix ultérieur ne les modifie pas.</p>
+
+{% if sale_returns %}
+<section class="card-clean mt-3" aria-labelledby="titre-retours">
+    <h2 id="titre-retours" class="h5 p-3 pb-0">Retours sur cette vente</h2>
+    <table class="table table-stack align-middle mb-0">
+        <thead><tr><th>Retour</th><th>Date</th><th>Motif</th><th>État</th></tr></thead>
+        <tbody>
+            {% for ret in sale_returns %}
+            <tr>
+                <td data-label="Retour"><a class="fw-semibold" href="{% url 'return-detail' ret.pk %}">{{ ret.number }}</a></td>
+                <td data-label="Date">{{ ret.created_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Motif">{{ ret.reason }}</td>
+                <td data-label="État">{{ ret.get_status_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% if refundable %}<p class="mt-2"><strong>À rendre au client :</strong> {{ refundable|xof }} <span class="text-secondary small">(l'avoir ne rembourse pas automatiquement)</span></p>{% endif %}
 
 {% if overrides %}
 <section class="duplicate-box mt-3">

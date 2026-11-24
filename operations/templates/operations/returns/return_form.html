@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load formatting %}
+{% block title %}Retour sur {{ sale.number }} · Gestion boutique{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{% url 'sale-detail' sale.pk %}">← Vente {{ sale.number }}</a>
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Retour sur la vente {{ sale.number }}</h1>
+        <p class="page-header__subtitle">Étape 2 sur 2 : quantités rapportées et état de chaque produit.</p>
+    </div>
+</div>
+
+<div class="card-clean form-card">
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="idempotency_key" value="{{ key }}">
+        <table class="table table-stack align-middle">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="text-end">Vendu</th>
+                    <th class="text-end">Déjà retourné ou demandé</th>
+                    <th class="text-end">Encore retournable</th>
+                    <th>Quantité rapportée</th>
+                    <th>État du produit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row, qty_field, cond_field in lines %}
+                <tr>
+                    <td data-label="Produit">{{ row.line.product_label }}</td>
+                    <td data-label="Vendu" class="text-end">{{ row.sold|qty }} {{ row.line.unit_label }}</td>
+                    <td data-label="Déjà retourné ou demandé" class="text-end">{{ row.approved|add:row.pending|qty }}</td>
+                    <td data-label="Encore retournable" class="text-end"><strong>{{ row.returnable|qty }}</strong></td>
+                    <td data-label="Quantité rapportée">
+                        <label class="visually-hidden" for="{{ qty_field.id_for_label }}">{{ qty_field.label }}</label>
+                        {{ qty_field }}
+                        {% for error in qty_field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </td>
+                    <td data-label="État du produit">
+                        <label class="visually-hidden" for="{{ cond_field.id_for_label }}">{{ cond_field.label }}</label>
+                        {{ cond_field }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="text-secondary small">Un produit <strong>endommagé</strong> n'est pas remis en stock vendable. L'avoir est calculé au prix et à la remise de la vente.</p>
+        {% include "partials/_form_field.html" with field=form.reason %}
+        {% if form.approve %}
+        <div class="form-check mb-3">
+            {{ form.approve }}
+            <label for="{{ form.approve.id_for_label }}" class="form-check-label">{{ form.approve.label }}</label>
+        </div>
+        {% endif %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Enregistrer le retour</button>
+            <a class="btn btn-outline-secondary btn-lg" href="{% url 'sale-detail' sale.pk %}">Annuler</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

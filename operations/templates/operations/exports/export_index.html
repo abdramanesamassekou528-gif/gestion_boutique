@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Exports · Gestion boutique{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Exports</h1>
+        <p class="page-header__subtitle">Télécharger les données de la boutique « {{ request.shop.name }} », documentées et réutilisables dans une autre base.</p>
+    </div>
+</div>
+
+<div class="card-clean form-card">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+        {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">Télécharger l'export</button>
+        </div>
+    </form>
+</div>
+
+<section class="card-clean mt-3 p-3" aria-labelledby="titre-contenu">
+    <h2 id="titre-contenu" class="h5">Ce que contient l'export</h2>
+    <ul class="mb-2">
+        <li>{{ datasets|length }} jeux de données : catalogue, clients, stock, ventes, règlements, retours, avoirs, inventaires.</li>
+        <li>Un <strong>dictionnaire</strong> (types, unités, références entre tables), un manifeste avec empreinte de chaque fichier, un LISEZMOI et un <code>schema.sql</code> pour recharger dans une autre base.</li>
+        <li>Montants en XOF, dates ISO 8601 en UTC, quantités décimales exactes.</li>
+    </ul>
+    <p class="small text-secondary mb-0">Jamais exportés : mots de passe, jetons, adresses IP, clés techniques et journal d'audit. Chaque export est tracé (qui, quand, format). Conservez le fichier dans un endroit privé.</p>
+</section>
+
+<section class="card-clean mt-3" aria-labelledby="titre-recents">
+    <h2 id="titre-recents" class="h5 p-3 pb-0">Derniers exports</h2>
+    {% if recent %}
+    <table class="table table-stack align-middle mb-0">
+        <thead><tr><th>Date</th><th>Par</th><th>Format</th><th>Anonymisé</th><th class="text-end">Lignes</th></tr></thead>
+        <tbody>
+            {% for trace in recent %}
+            <tr>
+                <td data-label="Date">{{ trace.created_at|date:"d/m/Y H:i" }}</td>
+                <td data-label="Par">{{ trace.actor.get_username }}</td>
+                <td data-label="Format">{{ trace.details.format|upper }}</td>
+                <td data-label="Anonymisé">{% if trace.details.anonymized %}Oui{% else %}Non{% endif %}</td>
+                <td data-label="Lignes" class="text-end">{{ trace.details.rows }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="p-3 mb-0 text-secondary">Aucun export pour le moment.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,4 +1,9 @@
-exports/
-
+.env
+.venv/
 __pycache__/
+*.pyc
+/staticfiles/
+.pytest_cache/
+.ruff_cache/
+/exports/
 *.py[cod]

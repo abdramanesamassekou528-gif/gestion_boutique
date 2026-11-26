@@ -272,3 +272,46 @@ d'argent distincte, rattachée à la caisse avec F07.
 | 422 | `VALIDATION_ERROR` | Lignes vides ou en double, état absent ou inconnu, quantité nulle, négative ou décimale pour une pièce, motif absent, clé absente |
 
 Aucune écriture partielle : en cas de refus, ni retour, ni mouvement de stock, ni avoir n'existent.
+
+## Export des données
+
+| Route | Droit | Rôle de la route |
+|---|---|---|
+| `POST /api/exports` | `export.run` (gérant) | Télécharger les données de **sa** boutique, en CSV (archive `.zip`) ou JSON |
+
+```
+POST /api/exports
+{"format": "csv", "anonymize": false}
+```
+
+| Champ | Obligatoire | Détail |
+|---|---|---|
+| `format` | non (`csv`) | `csv` : archive `.zip` avec un fichier par table ; `json` : un seul fichier |
+| `anonymize` | non (`false`) | `true` : retire noms, téléphones et tout texte libre saisi (notes, motifs, références de paiement) |
+
+La réponse est **le fichier lui-même** (pas du JSON de l'API) : `Content-Disposition: attachment`,
+`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Aucune boutique, aucun rôle n'est lu dans le corps :
+le périmètre vient du compte connecté (les champs inconnus sont ignorés). Chaque export est tracé dans le
+journal d'audit (action `export.run` : format, anonymisation, nombre de lignes ; jamais le contenu).
+
+| Statut | `code` | Cas |
+|---|---|---|
+| 200 | | Fichier d'export |
+| 403 | `FORBIDDEN` | Rôle sans `export.run`, profil désactivé, ou non connecté |
+| 405 | | Méthode autre que `POST` |
+| 422 | `VALIDATION_ERROR` | Format inconnu ou valeur de `anonymize` invalide |
+
+**Contenu de l'archive CSV** : `manifest.json` (boutique, date UTC, nombre de lignes et empreinte SHA-256 de
+chaque fichier), `LISEZMOI.md` (conventions et dictionnaire lisible), `dictionnaire.json` (types, unités,
+références entre tables, valeurs permises), `schema.sql` (tables à créer dans une autre base, PostgreSQL ou
+SQLite) et un fichier `<table>.csv` par jeu de données (24 : utilisateurs cités, unités, produits, clients,
+réceptions, journal de stock, ventes, règlements, retours, avoirs, inventaires…). Le JSON contient
+`manifest`, `dictionary` et `datasets` dans un seul fichier.
+
+**Conventions** : UTF-8 ; dates ISO 8601 en UTC (`2026-11-22T09:12:00Z`) ; montants en XOF entiers ; quantités
+décimales exactes (3 décimales, point décimal) ; booléens `true`/`false` ; CSV : cellule vide = nul pour une
+colonne non texte ; une cellule de texte commençant par `=`, `+`, `-` ou `@` est préfixée d'une apostrophe
+(protection contre l'injection de formules dans un tableur ; le JSON garde le texte tel quel).
+
+**Jamais exportés** : mots de passe, jetons, adresses IP, tentatives de connexion, clés d'idempotence, journal
+d'audit (ses détails libres ne sont pas maîtrisés ; il se consulte à l'écran).

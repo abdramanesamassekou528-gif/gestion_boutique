@@ -1,7 +1,7 @@
 """Routes de l'application métier : pages HTML et API."""
 from django.urls import include, path
 
-from .views import catalog, customers, inventory, payments, returns, sales, stock
+from .views import catalog, customers, exports, inventory, payments, returns, sales, stock
 
 urlpatterns = [
     # F01 : catalogue
@@ -63,6 +63,8 @@ urlpatterns = [
     path("retours/<int:pk>/approuver/", returns.return_approve, name="return-approve"),
     path("retours/<int:pk>/refuser/", returns.return_reject, name="return-reject"),
     path("ventes/<int:pk>/retour/", returns.return_new, name="return-new"),
+    # Export des données
+    path("exports/", exports.export_index, name="export-index"),
     # API
     path("api/", include("operations.api.urls")),
 ]

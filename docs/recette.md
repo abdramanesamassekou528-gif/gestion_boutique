@@ -150,3 +150,23 @@ d'une chemise à 8 000, d'un jean à 10 000 et d'un coffret à 12 000, avec 15 0
 | R-F06-13 | Gérant | Ouvrir le bon de retour et cliquer sur « Imprimer » | Bon avec état de chaque produit, avoir, reste à payer ; boutons de décision absents à l'impression | | |
 | R-F06-14 | Administrateur | Lancer `python manage.py check_returns` | « retours cohérents » pour chaque boutique | | |
 | R-F06-15 | Gérant | Retourner un produit pour une vente déjà entièrement payée | Reste à payer 0 ; « À rendre au client » affiché ; aucun remboursement automatique | | |
+
+## Export des données
+
+Données de départ : boutique « bko-centre » avec des ventes (dont une à crédit réglée en partie), un retour en bon
+état, un retour endommagé et des clients nommés ; un gérant, un vendeur, un caissier et un magasinier.
+
+| N° | Acteur | Étapes | Résultat attendu | Résultat observé | Version |
+|---|---|---|---|---|---|
+| R-EXP-01 | Gérant | Tuile « Exports », format CSV, « Télécharger l'export » | Archive `.zip` téléchargée avec manifeste, LISEZMOI, dictionnaire, `schema.sql` et un CSV par table | | |
+| R-EXP-02 | Gérant | Ouvrir `sales.csv`, `sale_lines.csv` et `products.csv` | Identifiants, numéros (VTE-…), montants en XOF entiers, dates ISO 8601 UTC, quantités à 3 décimales | | |
+| R-EXP-03 | Gérant | Télécharger en JSON | Un seul fichier avec `manifest`, `dictionary` et `datasets` | | |
+| R-EXP-04 | Gérant | Cocher « Anonymiser » et télécharger | Plus aucun nom, téléphone, note, motif ni référence de paiement ; les identifiants et les liens sont conservés | | |
+| R-EXP-05 | Administrateur | `python manage.py export_data --shop bko-centre --verify` | « export réutilisable et cohérent » | | |
+| R-EXP-06 | Administrateur | Modifier un montant dans `sale_lines.csv` de l'archive, puis `--verify-file` | Écart signalé (empreinte), code de sortie 1 | | |
+| R-EXP-07 | Tiers | Créer une base vierge avec `schema.sql`, charger les CSV, calculer le total des ventes en SQL | Même total que l'application | | |
+| R-EXP-08 | Vendeur, caissier, magasinier | Ouvrir `/exports/` puis appeler `POST /api/exports` | Accès refusé (403) ; la tuile « Exports » n'est pas affichée ; aucune trace d'export | | |
+| R-EXP-09 | Gérant d'une autre boutique | Exporter | Uniquement ses propres données ; rien de « bko-centre » | | |
+| R-EXP-10 | Gérant | Désactiver son profil, puis rejouer l'ancienne URL ou requête | Accès refusé immédiatement (403) | | |
+| R-EXP-11 | Gérant | Ouvrir `/exports/` après quelques exports | Liste des derniers exports (date, auteur, format, anonymisation, lignes), sans contenu | | |
+| R-EXP-12 | Gérant | Un client nommé `=2+2` ; exporter en CSV et ouvrir dans un tableur | Le nom s'affiche tel quel (préfixé d'une apostrophe), jamais calculé | | |

@@ -56,7 +56,9 @@ MODULES = (
         "return-list",
     ),
     ModuleTile("cash", "Caisse", "Ouverture, clôture et écarts", Action.CASH_OPEN),
-    ModuleTile("exports", "Exports", "Exporter les données", Action.EXPORT_RUN),
+    ModuleTile(
+        "exports", "Exports", "Exporter les données", Action.EXPORT_RUN, "export-index"
+    ),
 )
 
 

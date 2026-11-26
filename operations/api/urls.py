@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import customers, payments, receipts, returns, sales
+from . import customers, exports, payments, receipts, returns, sales
 
 urlpatterns = [
     path("receipts", receipts.create_receipt, name="api-receipts"),
@@ -13,6 +13,8 @@ urlpatterns = [
     path("returns/<int:pk>", returns.return_detail, name="api-return-detail"),
     path("returns/<int:pk>/approve", returns.approve_return, name="api-return-approve"),
     path("returns/<int:pk>/reject", returns.reject_return, name="api-return-reject"),
+    # Export des données
+    path("exports", exports.create_export, name="api-exports"),
     # Relevé client
     path("customers/<int:pk>/statement", customers.customer_statement,
          name="api-customer-statement"),

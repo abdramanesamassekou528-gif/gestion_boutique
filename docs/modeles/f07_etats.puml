@@ -1,0 +1,18 @@
+@startuml
+title F07 - Etats de la caisse et de l'ecart
+[*] --> open : open_session (caissier, caisse libre)
+open --> open : record_movement (caissier)
+open --> closed : close_session (caissier, compte saisi, ecart explique)
+closed --> [*]
+state closed {
+  [*] --> sans_ecart : ecart = 0
+  [*] --> pending : ecart != 0
+  pending --> approved : gerant (different du caissier)
+  pending --> rejected : gerant + motif
+}
+note right of closed
+  Plus aucune operation normale.
+  Correction = CashCorrection (motif)
+  -> approbation gerant -> mouvement lie.
+end note
+@enduml

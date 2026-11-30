@@ -1,0 +1,25 @@
+@startuml
+title F07 - Cloture de caisse avec encaissement concurrent
+actor Caissier
+participant "Navigateur" as N
+participant "Serveur (service close_session)" as S
+database "PostgreSQL" as DB
+
+Caissier -> N : saisit le montant compte (+ explication)
+N -> S : POST /close (CSRF + session)
+S -> DB : BEGIN
+S -> DB : SELECT ... FOR UPDATE (CashSession)
+note right of DB : Un encaissement concurrent\nattend ce verrou
+S -> DB : SUM entrees/sorties especes -> theorique
+alt ecart != 0 et pas d'explication
+  S -> DB : ROLLBACK
+  S --> N : 422 (aucune ecriture)
+else
+  S -> DB : INSERT CashCount (compte, theorique fige)
+  S -> DB : INSERT CashDiscrepancy (si ecart)
+  S -> DB : UPDATE session -> closed
+  S -> DB : COMMIT
+  S --> N : 200 + ecart affiche
+end
+note over S,DB : Serveur arrete avant COMMIT -> tout est annule,\nla session reste ouverte.
+@enduml

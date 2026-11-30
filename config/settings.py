@@ -162,3 +162,6 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
 LOGGING = build_logging(debug=DEBUG)
+
+
+INSTALLED_APPS += [ "cash"]   # rest_framework seulement s'il n'y est pas déjà

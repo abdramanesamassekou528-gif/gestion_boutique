@@ -1,9 +1,7 @@
-"""Fixtures partagées : deux boutiques et un utilisateur par rôle (+ fixtures F07)."""
+"""Fixtures partagées : deux boutiques et un utilisateur par rôle."""
 import pytest
 
 from accounts.models import Role
-from cash import services
-from cash.models import Register
 from tests.factories import PASSWORD, create_member, create_shop
 
 
@@ -46,53 +44,3 @@ def login(client):
         return client
 
     return _login
-
-
-# ---------------------------------------------------------------- F07 (caisse)
-@pytest.fixture
-def cashier(caissier):
-    return caissier
-
-
-@pytest.fixture
-def cashier2(shop):
-    return create_member("caissier2", Role.CAISSIER, shop)
-
-
-@pytest.fixture
-def manager(gerant):
-    return gerant
-
-
-@pytest.fixture
-def seller(vendeur):
-    return vendeur
-
-
-@pytest.fixture
-def outsider(other_shop):
-    return create_member("gerant_b", Role.GERANT, other_shop)
-
-
-@pytest.fixture
-def register(shop):
-    return Register.objects.create(shop=shop, name="Caisse 1")
-
-
-@pytest.fixture
-def register2(shop):
-    return Register.objects.create(shop=shop, name="Caisse 2")
-
-
-@pytest.fixture
-def session(cashier, register):
-    """Session ouverte avec fond initial de 20 000 XOF."""
-    return services.open_session(cashier, register.id, 20_000)
-
-    
-
-def pytest_configure(config):
-    config.addinivalue_line(
-        "markers",
-        "concurrency: tests de concurrence PostgreSQL avec deux connexions reelles",
-    )

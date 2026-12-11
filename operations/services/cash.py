@@ -1,6 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from operations.exceptions import DomainError
 from operations.models.cash import (
     CashMovement,
     CashMovementKind,
@@ -12,7 +13,7 @@ from operations.models.cash import (
 from operations.models.payments import Payment, PaymentMethod
 
 
-class CashServiceError(Exception):
+class CashServiceError(DomainError):
     """Erreur métier levée lors d'une opération de caisse invalide."""
 
 
@@ -71,7 +72,7 @@ def record_cash_movement(
     payment=None,
     reason="",
 ):
-    """Enregistre un mouvement dans une session de caisse ouverte."""
+    """Enregistre un mouvement dans une session de caisse ouverte uniquement."""
     locked_session = (
         CashSession.objects.select_for_update()
         .select_related("register")
@@ -84,7 +85,10 @@ def record_cash_movement(
     _validate_same_shop(shop, locked_session, "La session de caisse")
 
     if locked_session.status != CashRegisterStatus.OPEN:
-        raise CashServiceError("La session de caisse est déjà clôturée.")
+        raise CashServiceError(
+            "Une session clôturée ne reçoit plus de nouvelles opérations. "
+            "Ouvrez une nouvelle session ou utilisez une opération de correction approuvée."
+        )
 
     if amount <= 0:
         raise CashServiceError("Le montant d'un mouvement de caisse doit être strictement positif.")
@@ -128,7 +132,10 @@ def record_cash_movement(
 
 
 def compute_session_summary(session):
-    """Calcule le détail (entrées, sorties, théorique) distinct par moyen de paiement."""
+    """
+    Calcule le détail (entrées, sorties, théorique) distinct par moyen de paiement.
+    Le fond initial s'applique aux espèces ; les autres moyens sont suivis séparément.
+    """
     movements = list(session.movements.all())
 
     by_method = {}
@@ -169,11 +176,13 @@ def close_cash_session(
     counted_by_method,
     closed_by,
     closing_note="",
+    discrepancy_explanation="",
+    approved_by=None,
 ):
     """
-    Clôture une session ouverte avec un suivi distinct par moyen de paiement
-    et enregistre une ligne CashSessionCount par moyen.
-    `counted_by_method` attend un dict ex. {"ESPECES": 120000, "MOBILE": 45000, "AUTRE": 0}.
+    Clôture une session ouverte avec suivi par moyen de paiement.
+    - Ne remplace jamais le montant compté par le montant théorique.
+    - Exige une explication et un responsable approbateur si un écart existe.
     """
     if not isinstance(counted_by_method, dict):
         raise CashServiceError("Les montants comptés par moyen de paiement sont requis.")
@@ -228,29 +237,57 @@ def close_cash_session(
     total_expected = summary["total_expected_amount"]
     total_discrepancy = total_counted - total_expected
 
+    cleaned_explanation = (discrepancy_explanation or "").strip()
+    cleaned_note = (closing_note or "").strip()
+
+    has_any_discrepancy = total_discrepancy != 0 or any(
+        d != 0 for d in discrepancies_by_method.values()
+    )
+
+    if has_any_discrepancy:
+        if not cleaned_explanation:
+            raise CashServiceError(
+                "Un écart de caisse a été constaté : une explication est obligatoire."
+            )
+        if approved_by is None:
+            raise CashServiceError(
+                "Un écart de caisse doit être soumis à la validation d'un responsable."
+            )
+
     try:
         CashSessionCount.objects.bulk_create(count_rows)
     except IntegrityError as exc:
         raise CashServiceError("Impossible d'enregistrer le détail de clôture.") from exc
 
+    # Si le modèle CashSession possède ces champs optionnels, on les alimente proprement
+    update_fields = [
+        "status",
+        "expected_closing_amount",
+        "counted_closing_amount",
+        "discrepancy_amount",
+        "closing_note",
+        "closed_by",
+        "closed_at",
+    ]
     locked_session.status = CashRegisterStatus.CLOSED
     locked_session.expected_closing_amount = total_expected
     locked_session.counted_closing_amount = total_counted
     locked_session.discrepancy_amount = total_discrepancy
-    locked_session.closing_note = (closing_note or "").strip()
+    locked_session.closing_note = cleaned_note
     locked_session.closed_by = closed_by
     locked_session.closed_at = timezone.now()
-    locked_session.save(
-        update_fields=[
-            "status",
-            "expected_closing_amount",
-            "counted_closing_amount",
-            "discrepancy_amount",
-            "closing_note",
-            "closed_by",
-            "closed_at",
-        ]
-    )
+
+    if hasattr(locked_session, "discrepancy_explanation"):
+        locked_session.discrepancy_explanation = cleaned_explanation
+        update_fields.append("discrepancy_explanation")
+    if hasattr(locked_session, "discrepancy_approved_by"):
+        locked_session.discrepancy_approved_by = approved_by if has_any_discrepancy else None
+        update_fields.append("discrepancy_approved_by")
+    if hasattr(locked_session, "discrepancy_approved_at"):
+        locked_session.discrepancy_approved_at = timezone.now() if has_any_discrepancy else None
+        update_fields.append("discrepancy_approved_at")
+
+    locked_session.save(update_fields=update_fields)
 
     return {
         "session": locked_session,
@@ -260,4 +297,76 @@ def close_cash_session(
         "total_expected_amount": total_expected,
         "total_counted_amount": total_counted,
         "total_discrepancy_amount": total_discrepancy,
+        "discrepancy_explanation": cleaned_explanation,
+        "approved_by": approved_by if has_any_discrepancy else None,
     }
+
+
+@transaction.atomic
+def record_session_correction(
+    *,
+    shop,
+    closed_session,
+    kind,
+    amount,
+    method,
+    reason,
+    recorded_by,
+    approved_by,
+):
+    """
+    Enregistre une opération de correction liée à une session clôturée,
+    avec motif obligatoire et approbation d'un responsable, sans réécrire
+    la session clôturée.
+    """
+    if closed_session.status != CashRegisterStatus.CLOSED:
+        raise CashServiceError(
+            "La correction liée ne s'applique qu'à une session déjà clôturée."
+        )
+
+    _validate_same_shop(shop, closed_session, "La session de caisse")
+
+    if kind not in {CashMovementKind.CASH_IN, CashMovementKind.CASH_OUT}:
+        raise CashServiceError("Type de correction invalide.")
+
+    if amount <= 0:
+        raise CashServiceError("Le montant de la correction doit être strictement positif.")
+
+    cleaned_reason = (reason or "").strip()
+    if not cleaned_reason:
+        raise CashServiceError("Un motif est obligatoire pour enregistrer une correction.")
+
+    if approved_by is None:
+        raise CashServiceError("Toute correction sur une session clôturée nécessite l'approbation d'un responsable.")
+
+    # Si une session est ouverte sur la même caisse, on rattache l'opération financière
+    # à cette session ouverte tout en traçant la référence à la session clôturée dans le motif.
+    target_session = (
+        CashSession.objects.select_for_update()
+        .filter(
+            shop=shop,
+            register=closed_session.register,
+            status=CashRegisterStatus.OPEN,
+        )
+        .first()
+    )
+    if target_session is None:
+        raise CashServiceError(
+            "Ouvrez une nouvelle session sur cette caisse avant d'enregistrer une correction."
+        )
+
+    traced_reason = (
+        f"[Correction liée à {closed_session.reference} | "
+        f"Approuvé par {approved_by}] {cleaned_reason}"
+    )[:255]
+
+    return CashMovement.objects.create(
+        shop=shop,
+        session=target_session,
+        kind=kind,
+        method=method,
+        amount=amount,
+        payment=None,
+        reason=traced_reason,
+        recorded_by=recorded_by,
+    )

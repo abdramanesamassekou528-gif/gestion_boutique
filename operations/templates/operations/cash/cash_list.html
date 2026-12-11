@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Sessions de caisse</h1>
+    <a href="{% url 'cash-open' %}" class="btn btn-success">
+      Ouvrir une session
+    </a>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if open_sessions %}
+    <div class="card border-success mb-4">
+      <div class="card-header bg-success text-white">Sessions actuellement ouvertes</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Caisse</th>
+                <th>Ouverte par</th>
+                <th>Ouverte le</th>
+                <th>Fond initial</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in open_sessions %}
+                <tr>
+                  <td><strong>{{ s.reference }}</strong></td>
+                  <td>{{ s.register.name }} ({{ s.register.code }})</td>
+                  <td>{{ s.opened_by }}</td>
+                  <td>{{ s.opened_at|date:"d/m/Y H:i" }}</td>
+                  <td>{{ s.opening_amount }} XOF</td>
+                  <td class="text-end">
+                    <a href="{% url 'cash-detail' s.pk %}" class="btn btn-sm btn-outline-primary">Détail</a>
+                    <a href="{% url 'cash-movement' s.pk %}" class="btn btn-sm btn-outline-secondary">+ Mouvement</a>
+                    <a href="{% url 'cash-close' s.pk %}" class="btn btn-sm btn-outline-danger">Clôturer</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header">Historique des sessions</div>
+    <div class="card-body p-0">
+      {% if sessions %}
+        <div class="table-responsive">
+          <table class="table table-striped table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Caisse</th>
+                <th>Statut</th>
+                <th>Ouverte le</th>
+                <th>Fond initial</th>
+                <th>Théorique</th>
+                <th>Compté</th>
+                <th>Écart</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in sessions %}
+                <tr>
+                  <td>{{ s.reference }}</td>
+                  <td>{{ s.register.code }}</td>
+                  <td>
+                    {% if s.status == "OPEN" %}
+                      <span class="badge bg-success">{{ s.get_status_display }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ s.get_status_display }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ s.opened_at|date:"d/m/Y H:i" }}</td>
+                  <td>{{ s.opening_amount }} XOF</td>
+                  <td>{% if s.expected_closing_amount is not None %}{{ s.expected_closing_amount }} XOF{% else %}-{% endif %}</td>
+                  <td>{% if s.counted_closing_amount is not None %}{{ s.counted_closing_amount }} XOF{% else %}-{% endif %}</td>
+                  <td>{% if s.discrepancy_amount is not None %}{{ s.discrepancy_amount }} XOF{% else %}-{% endif %}</td>
+                  <td class="text-end">
+                    <a href="{% url 'cash-detail' s.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted p-3 mb-0">Aucune session de caisse enregistrée.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if can_manage_registers %}
+    <div class="card mt-4 mb-4">
+      <div class="card-header">Ajouter une caisse</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'cash-register-create' %}" class="row g-3 align-items-end">
+          {% csrf_token %}
+          <div class="col-md-4">
+            <label for="id_reg_code" class="form-label">Code</label>
+            <input id="id_reg_code" type="text" name="code" maxlength="30" placeholder="Ex. CAISSE-01" class="form-control" required>
+          </div>
+          <div class="col-md-5">
+            <label for="id_reg_name" class="form-label">Libellé</label>
+            <input id="id_reg_name" type="text" name="name" maxlength="100" placeholder="Ex. Caisse principale" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">+ Créer la caisse</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">
+      {% if mode == "open" %}Ouvrir une session de caisse
+      {% elif mode == "movement" %}Nouveau mouvement — {{ session.reference }}
+      {% elif mode == "close" %}Clôturer la session — {{ session.reference }}
+      {% endif %}
+    </h1>
+    {% if session %}
+      <a href="{% url 'cash-detail' session.pk %}" class="btn btn-outline-secondary">Retour au détail</a>
+    {% else %}
+      <a href="{% url 'cash-list' %}" class="btn btn-outline-secondary">Retour à la liste</a>
+    {% endif %}
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      {% if mode == "open" %}
+        <form method="post" class="row g-3">
+          {% csrf_token %}
+          <div class="col-md-6">
+            <label for="id_register" class="form-label">Caisse</label>
+            <select id="id_register" name="register_id" class="form-select" required>
+              {% for reg in registers %}
+                <option value="{{ reg.id }}">{{ reg.name }} ({{ reg.code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label for="id_opening_amount" class="form-label">Fond de caisse initial (XOF)</label>
+            <input id="id_opening_amount" type="number" name="opening_amount" min="0" step="1" value="0" class="form-control" required>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-success">Ouvrir la session</button>
+          </div>
+        </form>
+
+      {% elif mode == "movement" %}
+        <form method="post" class="row g-3">
+          {% csrf_token %}
+          <div class="col-md-4">
+            <label for="id_kind" class="form-label">Type de mouvement</label>
+            <select id="id_kind" name="kind" class="form-select" required>
+              {% for value, label in manual_kinds %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label for="id_method" class="form-label">Moyen</label>
+            <select id="id_method" name="method" class="form-select" required>
+              {% for value, label in payment_methods %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label for="id_amount" class="form-label">Montant (XOF)</label>
+            <input id="id_amount" type="number" name="amount" min="1" step="1" class="form-control" required>
+          </div>
+
+          <div class="col-12">
+            <label for="id_reason" class="form-label">Motif obligatoire</label>
+            <input id="id_reason" type="text" name="reason" maxlength="255" class="form-control" required>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">Enregistrer le mouvement</button>
+          </div>
+        </form>
+
+      {% elif mode == "close" %}
+        <p class="text-muted">
+          Saisissez le montant réellement compté pour chaque moyen de paiement (<strong>0</strong> si aucun).
+        </p>
+
+        <form method="post" class="row g-3">
+          {% csrf_token %}
+          {% for code, label in payment_methods %}
+            <div class="col-md-4">
+              <label for="id_counted_{{ code }}" class="form-label">{{ label }} (XOF)</label>
+              <input id="id_counted_{{ code }}" type="number" name="counted_{{ code }}" min="0" step="1" value="0" class="form-control" required>
+            </div>
+          {% endfor %}
+
+          <div class="col-12">
+            <label for="id_closing_note" class="form-label">Note de clôture (optionnelle)</label>
+            <input id="id_closing_note" type="text" name="closing_note" maxlength="255" class="form-control">
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-danger">Confirmer la clôture</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

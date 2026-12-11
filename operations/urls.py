@@ -1,5 +1,6 @@
 """Routes de l'application métier : pages HTML et API."""
 from django.urls import include, path
+from operations.views import cash as cash_views
 
 from .views import catalog, customers, exports, inventory, payments, returns, sales, stock
 
@@ -67,4 +68,12 @@ urlpatterns = [
     path("exports/", exports.export_index, name="export-index"),
     # API
     path("api/", include("operations.api.urls")),
+    # F07 : caisse
+    # F07 : caisse
+    path("cash/", cash_views.cash_list, name="cash-list"),
+    path("cash/open/", cash_views.cash_open_form, name="cash-open"),
+    path("cash/<int:pk>/", cash_views.cash_detail, name="cash-detail"),
+    path("cash/<int:pk>/movement/", cash_views.cash_movement_form, name="cash-movement"),
+    path("cash/<int:pk>/close/", cash_views.cash_close_form, name="cash-close"),
+    path("cash/register/create/", cash_views.cash_register_create, name="cash-register-create"),
 ]
